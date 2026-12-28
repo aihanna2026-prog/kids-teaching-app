@@ -54,7 +54,7 @@ export const STORIES = {
   ],
   food: [
     { set: 'day', start: ['*:Nirig maanta wax ma cunin.', 'N:Waan gaajaysnahay!'], // he eats and grows, until a lion wants the meat
-      beats: [['biyo', 'walk', '!eat'], ['caano', 'walk', '!eat', 'N:Wali waan gaajaysnahay!'], ['rooti', 'walk', '!eat'], ['bariis', 'walk', '!eat', 'N:Wali waan gaajaysnahay!'], ['hilib', 'by libaax', '!startle']],
+      beats: [['biyo', 'walk', '!eat'], ['caano', 'walk', '!eat'], ['rooti', 'walk', '!eat'], ['bariis', 'walk', '!eat', 'N:Wali waan gaajaysnahay!'], ['hilib', 'by libaax', '!startle']],
       end: 'N:Waan dhergay!' },
     { set: 'day', start: ['*:Daanyeer baa geedka saaran.', 'N:Waan gaajaysnahay!'], // a monkey takes everything, and then shares
       beats: [['muus', 'drop', '!steal', 'N:Daanyeerow!'], ['tufaax', 'drop', '!steal', 'N:Daanyeerow!'], ['cambe', 'drop', '!steal', '!startle'], ['canab', 'drop', '!steal', 'N:Daanyeerow!'], ['liin', 'by daanyeer', '!hop']],
@@ -63,7 +63,7 @@ export const STORIES = {
       beats: [['yaanyo', 'drop', '!pot'], ['karooto', 'drop', '!pot'], ['basal', 'drop', '!cry', 'N:Waan ooyayaa!', '!pot'], ['baradho', 'drop', '!pot'], ['qare', 'grow', 'N:Aad buu u weyn yahay!', '!splash']],
       end: 'N:Waa macaan!' },
     { set: 'dawn room', start: ['*:Waa subax.', 'N:Subax wanaagsan!'], // the egg moves
-      beats: [['canjeero', 'walk', '!eat'], ['malab', 'walk', '!eat'], ['shaah', 'walk', 'N:Waa kulul!', '!shiver'], ['timir', 'walk', '!eat'], ['ukun', 'walk', '!quake', 'N:Ukuntu way dhaqaaqday!', '!hatch']],
+      beats: [['canjeero', 'walk', '!eat'], ['malab', 'walk', '!eat'], ['shaah', 'walk', 'N:Wuu kululyahay!', '!shiver'], ['timir', 'walk', '!eat'], ['ukun', 'walk', '!quake', 'N:Ukuntu way dhaqaaqday!', '!hatch']],
       end: 'digaagad:Subax wanaagsan!' },
   ],
   numbers: [
@@ -74,7 +74,7 @@ export const STORIES = {
   ],
   body: [
     { set: 'day river', start: ['!tumble', '*:Nirig dhoobo buu ku dhacay!', 'N:Aan maydhanno!'], beats: [['madax', 'mud', '!splash'], ['il', 'mud', '!splash'], ['dheg', 'mud', '!splash'], ['san', 'mud', '!splash'], ['af', 'mud', '!splash', '!shiver']], end: 'N:Waa nadiif!' },
-    { set: 'day', start: ['*:Muusig baa socda.', 'N:Aan ciyaarno!'], beats: [['gacan', 'fly', '!hop'], ['far', 'fly', '!hop'], ['lug', 'fly', 'N:Hal, laba, saddex!', '!hop'], ['cag', 'fly', '!hop'], ['jilib', 'fly', '!tumble']], end: 'N:Mar kale!' },
+    { set: 'day', start: ['*:Muusig baa socda.', 'N:Aan ciyaarno!'], beats: [['gacan', 'fly', '!hop'], ['far', 'fly', '!hop'], ['lug', 'fly', '!hop'], ['cag', 'fly', '!hop'], ['jilib', 'fly', '!tumble']], end: 'N:Mar kale!' },
     { set: 'room', cast: ['muraayad', 10, 32], brief: true, start: ['*:Nirig wuxuu helay muraayad.', 'N:Muraayadda fiiri!'], beats: [['timo', 'fly', '!hop'], ['ilig', 'fly'], ['carrab', 'fly', '!shiver'], ['qoor', 'fly', '!hop'], ['calool', 'fly', '!quake']], end: 'N:Waan gaajaysnahay!' },
     { set: 'room', cast: ['dhakhtar', 10, 34], brief: true, start: ['*:Dhakhtarkii baa yimid.', 'dhakhtar:Aan ku eego!'], beats: [['garab', 'fly'], ['suxul', 'fly', '!hop'], ['dhaban', 'fly'], ['ciddi', 'fly'], ['wadne', 'fly', '!quake', 'dhakhtar:Dug! Dug! Dug!']], end: 'dhakhtar:Waad fiican tahay!' },
   ],
@@ -88,13 +88,13 @@ export const STORIES = {
     { set: 'day', go: true, start: ['!blow', '*:Dabayshu dharkii bay qaadday.', 'N:Aaway dharkaygii?'], // the animals are wearing his clothes
       beats: [['shaati', 'by ri', 'B:Raalli ahow!'], ['surwaal', 'by dameer', 'B:Raalli ahow!'], ['kabo', 'by digaagad', 'B:Raalli ahow!'], ['sigisaan', 'by jiir', 'B:Raalli ahow!'], ['koofiyad', 'by geri', 'B:Raalli ahow!']],
       end: 'N:Waan helay!' },
-    { set: 'day', start: ['*:Qof walba dhar cusub buu xirtay.', 'N:Waa Ciid!'], beats: [['goonno', 'by gabar'], ['dirac', 'by hooyo', 'B:Ciid wanaagsan!'], ['guntiino', 'by ayeeyo'], ['macawis', 'by awoowe', 'B:Ciid wanaagsan!'], ['garbasaar', 'by habaryar']], end: '*:Ciid wanaagsan!' },
-    { set: 'day', start: ['!blow', '*:Dabayl qabow baa timid.', '!shiver', 'N:Waa qabow!'], beats: [['funaanad', 'drop', '!shiver'], ['jaakad', 'drop', '!shiver'], ['suun', 'box'], ['dacas', 'box'], ['xijaab', 'by hooyo', '!sweat']], end: 'N:Waa kulul!' },
+    { set: 'day', start: ['*:Qof walba dhar cusub buu xirtay.', 'N:Waa Ciid!'], beats: [['goonno', 'by gabar'], ['dirac', 'by hooyo'], ['guntiino', 'by ayeeyo'], ['macawis', 'by awoowe'], ['garbasaar', 'by habaryar']], end: '*:Ciid wanaagsan!' },
+    { set: 'day', start: ['!blow', '*:Dabayl qabow baa timid.', '!shiver', 'N:Waa qabow!'], beats: [['funaanad', 'drop', '!shiver'], ['jaakad', 'drop', '!shiver'], ['suun', 'box'], ['dacas', 'box'], ['xijaab', 'by hooyo', '!sweat']], end: 'N:Way kulushahay!' },
     { set: 'day', go: true, start: ['*:Nirig safar buu galayaa.', 'N:Aan safarno!'], beats: [['ookiyaale', 'box'], ['kaatun', 'hide'], ['silsilad', 'hide'], ['dallad', 'drop', '!float', 'N:Waan duulayaa!'], ['boorso', 'grow']], end: 'N:Boorsadu way buuxdaa!' },
   ],
   nature: [
     { set: 'day', start: ['*:Nirig cirka buu fiirinayaa.', 'N:Cirka fiiri!'], beats: [['daruur', 'fly'], ['roob', 'drop', '!wet', '!shiver'], ['dabayl', 'fly', '!blow'], ['qorrax', 'grow', '!hop'], ['dayax', 'fly', '!sleep']], end: '*:Habeen wanaagsan!' },
-    { set: 'day', start: ['*:Nirig beer buu leeyahay.', 'N:Aan wax beerno!'], beats: [['geed', 'grow'], ['ubax', 'grow'], ['caws', 'grow', '!eat', 'N:Waa macaan!'], ['caleen', 'drop'], ['dhagax', 'walk', '!quake', '!startle']], end: 'N:Dhagaxu wuu dhaqaaqay!' },
+    { set: 'day', start: ['*:Nirig beer buu leeyahay.', 'N:Aan wax beerno!'], beats: [['geed', 'grow'], ['ubax', 'grow'], ['caws', 'grow', '!eat'], ['caleen', 'drop'], ['dhagax', 'walk', '!quake', '!startle']], end: 'N:Dhagaxu wuu dhaqaaqay!' },
     { set: 'day', go: true, start: ['*:Nirig hooyo buu xiisay.', 'N:Aan guriga tagno!'], beats: [['lamadegaan', 'walk'], ['buur', 'grow', '!hop'], ['webi', 'walk', '!splash'], ['bad', 'walk', '!splash'], ['jasiirad', 'walk']], end: 'N:Waan dhownahay!' },
     { set: 'eve', start: ['*:Gurigu waa dhow yahay.', 'N:Aan guriga tagno!'], beats: [['hillaac', 'drop', '!quake', '!startle'], ['baraf', 'drop', '!shiver'], ['dab', 'grow'], ['habeen', 'fly', '!sleep'], ['maalin', 'fly', '!wake']], end: 'N:Hooyo, waan imid!', mother: true },
   ],

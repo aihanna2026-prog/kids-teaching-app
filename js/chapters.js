@@ -15,7 +15,7 @@ const shade = (hex, f) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.sli
 
 export async function chapter(st, unit, lesson, box) {
   const plan = lesson.story, sets = plan.set.split(' '), TIMES = ['day', 'dawn', 'eve', 'night'], time = sets.find((x) => TIMES.includes(x)) || 'day', place = sets.filter((x) => !TIMES.includes(x)).map((x) => `in-${x}`).join(' ');
-  const S = openStage(st, box, time, `chap ${place}`), { world, add, at, tell, speak, tap, act, quiet, move, keep, N, nir, cast } = S;
+  const S = openStage(st, box, time, `chap ${place}`), { world, add, at, tell, speak, name, tap, act, quiet, move, keep, N, nir, cast } = S;
   const has = {}; let fat = 1;
   const person = (id, x, w) => { const n = add(pic(id), x, 0, w, `pal p-${id}`); has[id] = n; return n; };
   const bag = el(`<div class="bag ${plan.bag ? `is-${plan.bag}` : ''}">${lesson.words.map(() => '<i></i>').join('')}</div>`); world.append(bag);
@@ -75,22 +75,22 @@ export async function chapter(st, unit, lesson, box) {
     if (['hide', 'door', 'box', 'mud'].includes(kind)) {
       T = thing(X, y, 'hidden');
       const cover = add({ hide: BUSH, door: DOOR, box: BOX, mud: SPLAT }[kind], X - 3, kind === 'mud' ? y - 2 : -3, W + 6, `cover c-${kind} ${kind === 'hide' ? 'bush' : ''}`);
-      await tap(cover, 1100); T.classList.remove('hidden'); T.classList.add('boing'); cover.classList.add(kind === 'door' ? 'open' : 'drop'); if (kind === 'door') fx.knock(); fx.good(); await st.sleep(500);
+      await tap(cover); T.classList.remove('hidden'); T.classList.add('boing'); cover.classList.add(kind === 'door' ? 'open' : 'drop'); if (kind === 'door') fx.knock(); fx.good(); await st.sleep(500);
     } else if (kind === 'from') {
-      const art = by === 'rinji' ? pic(by).replace(/#EE9440/g, w.color) : pic(by); B = add(art, X, 6, W, 'boing'); await tap(B, 1100); fx.good(); T = thing(X, 8, 'boing'); B.classList.add('spent'); await st.sleep(500);
+      const art = by === 'rinji' ? pic(by).replace(/#EE9440/g, w.color) : pic(by); B = add(art, X, 6, W, 'boing'); await tap(B); fx.good(); T = thing(X, 8, 'boing'); B.classList.add('spent'); await st.sleep(500);
     } else if (kind === 'by') {
       B = person(by, 60, 33); keep.delete(B); if (unit.id !== 'home') B.classList.add('beast'); await st.sleep(60); put(B, X + 4, 0); await st.sleep(700);
-      T = add(pic(w.id), X - 8, 6, 21, 'word held boing'); await tap(T, 1100); fx.good();
+      T = add(pic(w.id), X - 8, 6, 21, 'word held boing'); await tap(T); fx.good();
     } else if (kind === 'count') {
       const n = w.n, cols = n > 5 ? 5 : 3, size = n > 5 ? 7.6 : 11, units = [];
-      const first = add(itemPic(), X + 6, 10, 20, 'boing'); await tap(first, 1100); first.remove();
+      const first = add(itemPic(), X + 6, 10, 20, 'boing'); await tap(first); first.remove();
       for (let i = 0; i < n; i++) { units.push(add(itemPic(), X - 2 + (i % cols) * (size + 0.3), 2 + Math.floor(i / cols) * (size + 0.3), size, 'unit boing')); fx.pop(); await st.sleep(Math.max(70, 230 - n * 9)); }
       await st.sleep(300); T = add(pic(w.id), X + 6, 49, 20, 'word digit boing');
     } else {
       const start = { walk: [60, y], drop: [X, 110], fly: [60, 60], grow: [X, y], splash: [X, -40] }[kind] || [60, y];
       T = thing(start[0], start[1], kind === 'grow' ? 'tiny' : `in-${kind}`); await st.sleep(60);
       if (kind !== 'grow') { put(T, X, kind === 'fly' ? y + 3 : y); if (kind === 'splash') fx.splash(); await st.sleep(700); }
-      await tap(T, 1100); fx.good(); T.classList.remove('tiny'); act(T, 'boing', 700).catch(() => {}); if (kind === 'grow') await st.sleep(600);
+      await tap(T); fx.good(); T.classList.remove('tiny'); act(T, 'boing', 700).catch(() => {}); if (kind === 'grow') await st.sleep(600);
     }
     return { T, B };
   }
@@ -103,6 +103,7 @@ export async function chapter(st, unit, lesson, box) {
     if (has.up) { N.classList.remove('aloft'); has.up.remove(); has.up = null; await st.sleep(500); }
     const { T, B } = await enter(w, how);
     if (TALKS.has(unit.id)) await speak(T, iAm(w.so), w.so); else await speak(B && how.startsWith('by') ? B : N, sentence(unit, w), w.so);
+    await name(T, w);
     for (const s of steps) {
       if (s[0] !== '!') { await line(s, T, B); continue; }
       const [name, ...args] = s.slice(1).split(' '); await DO[name](T, B, w, ...args);

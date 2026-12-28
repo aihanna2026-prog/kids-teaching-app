@@ -1,5 +1,5 @@
 // Ciyaar: a different game for every place after Letters.
-import { el, shuffle, others, handOn, $, $$, draggable, Gone } from './lib.js';
+import { el, shuffle, others, handOn, handOver, $, $$, draggable, Gone } from './lib.js';
 import { pic, datePic, icon } from './art.js';
 import { fx } from './audio.js';
 import { SPOTS, VIEW, bodyFig } from './bodyfig.js';
@@ -45,9 +45,9 @@ async function weave(st, u, l, box) {
     const [a, b] = w.mix.map((id) => ALL_WORDS.get(id));
     pots.innerHTML = ''; const bowl = el('<div class="bowl"><i></i></div>'); const na = potNode(a), nb = potNode(b); pots.append(na, bowl, nb);
     st.ask(() => st.question(mixLine(a, b), a.so, '… iyo …')).catch(() => {});
-    let first = null;
-    await Promise.all([[na, a], [nb, b]].map(async ([n, x]) => { n.classList.add('glow'); await once(st, n); n.classList.remove('glow'); fx.pop(); await st.fly(n, bowl, { scale: .3 }); const i = $('i', bowl); if (!first) { first = x; i.style.background = x.color; i.classList.add('half'); } }));
-    const i = $('i', bowl); i.className = 'full'; i.style.background = w.color; st.settle(); fx.good(); await st.sleep(300); await st.say(sentence(u, w), w.so); tick(); await st.sleep(300);
+    let first = null, noHand = handOver(st, [na, nb]);
+    await Promise.all([[na, a], [nb, b]].map(async ([n, x]) => { n.classList.add('glow'); await once(st, n); noHand(); noHand = handOver(st, [na, nb].filter((k) => k !== n && k.style.visibility !== 'hidden' && k.classList.contains('glow')), 200); n.classList.remove('glow'); fx.pop(); await st.fly(n, bowl, { scale: .3 }); const i = $('i', bowl); if (!first) { first = x; i.style.background = x.color; i.classList.add('half'); } }));
+    const i = $('i', bowl); noHand(); i.className = 'full'; i.style.background = w.color; st.settle(); fx.good(); await st.sleep(300); await st.say(sentence(u, w), w.so); tick(); await st.sleep(300);
   };
   for (let round = 0; round < 2; round++) for (const w of round ? shuffle(ws) : ws) {
     if (!round && w.mix) await mixIt(w);
@@ -72,10 +72,10 @@ async function doors(st, u, l, box) {
   st.glow = () => items.find((x) => !x.node.classList.contains('open'))?.node.classList.add('glow');
   go(st.ask(() => st.say(u.how)));
   await new Promise((res, rej) => {
-    st.cleanups.push(() => rej(new Gone())); let left = items.length, busy = false;
-    items.forEach((x) => { x.node.onclick = async () => { if (busy || !st.alive) return; busy = true; st.arm(); x.node.classList.remove('glow'); st.turn++; try {
+    st.cleanups.push(() => rej(new Gone())); let left = items.length, busy = false, noHand = handOn(st, items[0].node);
+    items.forEach((x) => { x.node.onclick = async () => { if (busy || !st.alive) return; busy = true; noHand(); st.arm(); x.node.classList.remove('glow'); st.turn++; try {
       if (!x.node.classList.contains('open')) { fx.knock(); x.node.classList.add('knock'); await st.sleep(420); x.node.classList.remove('knock'); x.node.classList.add('open'); $('em', x.node).textContent = x.w.so; left--; tick(); }
-      await st.say(sentence(u, x.w), x.w.so); if (!left) res();
+      await st.say(sentence(u, x.w), x.w.so); if (!left) res(); else noHand = handOn(st, items.find((y) => !y.node.classList.contains('open')).node, 600);
     } catch (e) { if (!(e instanceof Gone)) throw e; } finally { busy = false; if (!left) res(); } }; });
   });
   st.settle();
@@ -106,10 +106,10 @@ async function market(st, u, l, box) {
       const head = left[0]; const ask = () => st.question(line, head.so, `${u.frame()} …`); go(st.ask(ask));
       // with two things on the list, either may come first
       const w = await new Promise((res, rej) => {
-        st.cleanups.push(() => rej(new Gone())); let miss = 0, busy = false; st.glow = () => items.find((x) => x.w === left[0]).node.classList.add('glow');
+        st.cleanups.push(() => rej(new Gone())); let miss = 0, busy = false, noHand = handOver(st, items.map((x) => x.node), st.shown ? 6000 : 300); st.shown = true; st.glow = () => items.find((x) => x.w === left[0]).node.classList.add('glow');
         items.forEach((x) => { x.node.onclick = async () => {
-          st.arm(); if (left.includes(x.w)) { items.forEach((y) => { y.node.onclick = null; y.node.classList.remove('glow'); }); res(x); return; }
-          if (busy) return; busy = true; miss++; st.misses++; fx.soft(); x.node.classList.remove('wobble'); void x.node.offsetWidth; x.node.classList.add('wobble');
+          st.arm(); noHand(); if (left.includes(x.w)) { items.forEach((y) => { y.node.onclick = null; y.node.classList.remove('glow'); }); res(x); return; }
+          noHand = handOver(st, items.map((y) => y.node), 6000); if (busy) return; busy = true; miss++; st.misses++; fx.soft(); x.node.classList.remove('wobble'); void x.node.offsetWidth; x.node.classList.add('wobble');
           try { await st.name(x.w); if (miss > 1) st.glow(); await ask(); } catch (e) { if (!(e instanceof Gone)) throw e; } finally { busy = false; }
         }; draggable(x.node, { zone: () => [client], onDrop: () => x.node.click() }); });
       });
@@ -135,8 +135,9 @@ async function count(st, u, l, box) {
     const draw = () => { cells.forEach((c, i) => { const on = i < n; if (on && !c.firstChild) c.innerHTML = datePic(); if (!on) c.innerHTML = ''; }); ok.classList.toggle('ready', n > start); }; draw();
     const ask = () => st.say(u.ask(w), w.so); st.glow = () => pile.classList.add('glow'); go(st.ask(ask));
     await new Promise((res, rej) => {
-      st.cleanups.push(() => rej(new Gone())); let miss = 0;
-      const add = () => { if (n >= cells.length) return; st.arm(); pile.classList.remove('glow'); n++; st.turn++; draw(); fx.count(n); st.caption(cap(all[n - 1].so)); go(st.name(all[n - 1])); };
+      st.cleanups.push(() => rej(new Gone())); let miss = 0, noHand = handOn(st, pile, w === ws[0] ? 300 : 6000);
+      // the first number shows how it works
+      const add = () => { if (n >= cells.length) return; st.arm(); noHand(); pile.classList.remove('glow'); n++; if (w === ws[0]) noHand = handOn(st, n < w.n ? pile : ok, 500); st.turn++; draw(); fx.count(n); st.caption(cap(all[n - 1].so)); go(st.name(all[n - 1])); };
       pile.onclick = add; $('.basket', box).onclick = () => { if (n > start) { n--; draw(); fx.tap(); } };
       ok.onclick = async () => { if (n === start) return; st.arm(); if (n === w.n) { pile.onclick = ok.onclick = $('.basket', box).onclick = null; st.settle(); res(); return; }
         miss++; st.misses++; fx.soft(); $('.basket', box).classList.remove('wobble'); void box.offsetWidth; $('.basket', box).classList.add('wobble'); if (miss > 1 && n < w.n) pile.classList.add('glow'); st.turn++; go(st.name(all[n - 1]).then(ask)); };
@@ -165,12 +166,12 @@ async function wash(st, u, l, box) {
     const ask = () => st.question(u.ask(w), w.def); const m = $(`.mud[data-id="${w.id}"]`, svg);
     st.glow = () => m.classList.add('glowmud'); go(st.ask(ask));
     await new Promise((res, rej) => {
-      st.cleanups.push(() => rej(new Gone())); let down = false, clean = 0, miss = 0, busy = false;
+      st.cleanups.push(() => rej(new Gone())); let down = false, clean = 0, miss = 0, busy = false; const noHand = handOver(st, $$('.mud', svg).reverse(), w === ws[0] ? 300 : 6000);
       const scrub = (e, start) => {
         if (!down) return; st.arm(); const [x, y] = pos(e), hit = near(x, y); if (!hit) return;
         if (hit === w) { clean += start ? 3 : 1; bubble(x, y); if (Math.random() < .3) fx.splash(); m.style.opacity = Math.max(0, 1 - clean / 16); if (clean >= 16) { svg.onpointerdown = svg.onpointermove = null; m.remove(); res(); } } else if (start && !busy) { busy = true; miss++; st.misses++; fx.soft(); go(st.name(hit).then(() => { if (miss > 1) st.glow(); return ask(); }).finally(() => { busy = false; })); }
       };
-      svg.onpointerdown = (e) => { down = true; svg.setPointerCapture?.(e.pointerId); scrub(e, true); }; svg.onpointermove = (e) => scrub(e); svg.onpointerup = svg.onpointercancel = () => { down = false; };
+      svg.onpointerdown = (e) => { noHand(); down = true; svg.setPointerCapture?.(e.pointerId); scrub(e, true); }; svg.onpointermove = (e) => scrub(e); svg.onpointerup = svg.onpointercancel = () => { down = false; };
     });
     st.settle(); fx.good(); st.cheer(); await st.say(sentence(u, w), w.so); tick(); await st.sleep(200);
   }
@@ -260,15 +261,15 @@ async function teach(st, u, l, box) {
     cur = i; far = Math.max(far, i); const w = ws[i];
     const c = el(`<button class="meetcard"><span class="art">${pic(w.id)}</span><b>${w.so}</b><span class="ear2">${icon('sound')}</span></button>`); $('.meet', box).firstElementChild.replaceWith(c);
     small.forEach((n, k) => { n.classList.toggle('unseen', k > far); n.classList.toggle('now', k === i); }); st.progress((far + 1) / ws.length);
-    const hear = () => { c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); go(st.ask(() => st.say(wordLine(w), w.so))); };
-    c.onclick = () => { fx.tap(); hear(); }; if (back) hear(); else go(st.ask(() => st.say(sentence(u, w), w.so)));
-    off?.(); off = handOn(st, next, 4200);
+    off?.(); const point = () => { off?.(); off = handOn(st, next); }; // first listen, then the hand shows the way on
+    const hear = () => { c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); go(st.ask(() => st.say(wordLine(w), w.so)).then(point)); };
+    c.onclick = () => { fx.tap(); hear(); }; if (back) hear(); else go(st.ask(() => st.say(sentence(u, w), w.so)).then(point));
   };
   small.forEach((n, i) => { n.onclick = () => { if (i <= far) { fx.tap(); show(i, true); } }; });
   show(0);
   await new Promise((res, rej) => { st.cleanups.push(() => rej(new Gone())); next.onclick = () => { fx.pop(); if (far < ws.length - 1) show(far + 1); else if (cur < ws.length - 1 && cur < far) show(cur + 1, true); else res(); }; });
   // a late tap on a card must not interrupt the game that starts now
-  off(); st.settle(); box.innerHTML = '';
+  off?.(); st.settle(); box.innerHTML = '';
 }
 export async function play(st, unit, lesson, box) {
   st.range = [0, 0.3]; await teach(st, unit, lesson, box);

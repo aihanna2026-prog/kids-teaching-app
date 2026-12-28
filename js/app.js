@@ -1,7 +1,7 @@
 import { UNITS, SAY, APP_NAME, cap, wordLine, LETTERS } from './content.js';
 import { store } from './store.js';
 import { loadManifest, say, sayLetter, unlock, fx, voiceInfo, hush } from './audio.js';
-import { $, $$, el, Stage, Gone, guide, handOn, stars, shuffle } from './lib.js';
+import { $, $$, el, Stage, Gone, guide, handOn, handOver, stars, shuffle } from './lib.js';
 import { scene, landmark } from './scenes.js';
 import { camel, mother } from './camel.js';
 import { pic, icon, STAR } from './art.js';
@@ -42,7 +42,7 @@ function map(greet) {
   j.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { j.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   $$('.place', app).forEach((b) => { b.onclick = () => { const i = +b.dataset.u; if (!store.unitOpen(i)) { fx.soft(); b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble'); return; } fx.tap(); unit(UNITS[i]); }; });
   if ($('#mix')) $('#mix').onclick = () => { fx.tap(); mix(); };
-  if (!done && !store.lessonDone(UNITS[cur].id, 0)) handOn(st, $('.spot.now .place', app), 1800);
+  if (!done && !store.lessonDone(UNITS[cur].id, 0)) handOn(st, $('.spot.now .place', app), 400);
   quiet((async () => { if (greet === true) await st.say(SAY.hello); await st.say(done ? 'Hooyo, waan imid!' : SAY.map); })());
 }
 
@@ -67,7 +67,7 @@ function unit(u, at) {
     $('.s', ways).onclick = () => { if (!ready) { fx.soft(); quiet(st.say(SAY.soon)); return; } fx.tap(); lesson(u, cur, 'story'); }; $('.p', ways).onclick = () => { fx.tap(); lesson(u, cur, 'play'); };
     if (talk) quiet((async () => { if (at == null) await st.say(cap(u.so)); if (ready) await st.say(SAY.pick); })());
   };
-  $$('.steps button', app).forEach((b) => { b.onclick = () => { cur = +b.dataset.l; fx.tap(); draw(); }; }); draw(true);
+  $$('.steps button', app).forEach((b) => { b.onclick = () => { cur = +b.dataset.l; fx.tap(); draw(); noHand(); }; }); draw(true); const noHand = handOver(st, $$('.way', ways), store.lessonDone(u.id, 0) ? 5000 : 500);
 }
 
 // ---------------------------------------------------------------- lesson, test, daily mix

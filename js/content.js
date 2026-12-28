@@ -176,8 +176,8 @@ export const SAY = {
 };
 // The first story: Nirig looks for his mother
 export const TALE = {
-  sleep: 'Nirig wuu hurdaa.', wake: 'Taabo Nirig!', where: 'Hooyo, xaggee joogtaa?', follow: 'Raadka raac!', what: 'Waa maxay?', mum: 'Hooyo?', no: 'Hooyadaa ma ihi!',
-  cowNo: 'Muu! Hooyadaa ma ihi!', lick: 'Sac baa Nirig leefay!', scarf: 'Yaa dharkayga cunaya?', pull: 'Soo jiid!', goatNo: 'Mee! Hooyadaa ma ihi!', hungry: 'Waan gaajaysnahay!',
+  sleep: 'Nirig wuu hurdaa.', wake: 'Taabo Nirig!', where: 'Hooyo, xaggee joogtaa?', follow: 'Raadka raac!', mum: 'Hooyo?', no: 'Hooyadaa ma ihi!',
+  cowNo: 'Muu! Hooyadaa ma ihi!', scarf: 'Yaa dharkayga cunaya?', pull: 'Soo jiid!', goatNo: 'Mee! Hooyadaa ma ihi!', hungry: 'Waan gaajaysnahay!',
   ears: 'Dhego dhaadheer baan arkaa!', loud: 'Hii-hoo! Hii-hoo!',
   rock: 'Dhagax weyn baa jidka yaal.', call: 'Saaxiibbada u yeer!', callCow: 'Sac, kaalay!', callGoat: 'Ri, kaalay!', callDonkey: 'Dameer, kaalay!', push: 'Riix! Riix!',
   horseWho: 'Yaa i toosiyay?', ride: 'Aan tagno!', run: 'Orod, faras, orod!',

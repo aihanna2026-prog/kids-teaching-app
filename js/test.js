@@ -1,5 +1,5 @@
 // The sentence test: look at the picture, hear the words, put the right one in the gap.
-import { el, shuffle, others, $, draggable, HAND, Gone } from './lib.js';
+import { el, shuffle, others, $, draggable, handOn, handCarry, Gone } from './lib.js';
 import { pic, icon } from './art.js';
 import { LETTERS, SAY, UNITS, sentence, wordLine } from './content.js';
 import { fx, canHear } from './audio.js';
@@ -30,18 +30,15 @@ export async function test(st, words, box, pool5) {
     st.ask(isL ? ask : (first ? quiet : async () => { st.caption('?'); })).catch(() => {});
     st.repeat = isL ? ask : quiet;
     hint.disabled = store.s.hints < 1;
-    if (n === 0) { // show the move once: from the words up to the gap
-      const a = tiles.getBoundingClientRect(), b = slot.getBoundingClientRect(), h = el(`<div class="hand carry"><svg viewBox="-16 -20 124 142">${HAND}</svg></div>`);
-      h.style.cssText = `left:${a.left + a.width / 2}px;top:${a.top + 30}px;--tx:${b.left + b.width / 2 - a.left - a.width / 2}px;--ty:${b.top - a.top - 10}px`; st.root.append(h);
-      const off = () => h.remove(); st.cleanups.push(off); q.addEventListener('pointerdown', off, { once: true });
-    }
+    // the move is shown at once on the first question, and later only when nothing happens
+    let noHand = handCarry(st, items.map((x) => x.node), slot, n ? 6000 : 300);
     await new Promise((res, rej) => {
       st.cleanups.push(() => rej(new Gone())); let sel = null, locked = false;
       st.glow = () => { if (sel) slot.classList.add('ready'); };
       const place = async (x) => {
-        if (locked || !st.alive) return; locked = true; st.turn++; st.arm();
+        if (locked || !st.alive) return; locked = true; noHand(); st.turn++; st.arm();
         try {
-          if (x.w.id === w.id) { store.saw(w.id, wrong === 0); st.settle(); await st.fly(x.node, slot, { scale: .9, ms: 380 }); slot.textContent = $('span:last-child', x.node).textContent; slot.classList.add('filled'); items.forEach((y) => { if (y !== x) y.node.classList.add('fade'); }); fx.good(); st.cheer(); if (isL) { await st.letter(w); await st.say(wordLine(w.word), w.word.so); } else await st.say(sentence(u, w), w.so); await st.sleep(300); res(); } else { wrong++; st.misses++; fx.soft(); x.node.classList.add('wobble'); await st.sleep(420); x.node.classList.remove('wobble', 'sel'); slot.classList.remove('ready'); sel = null; await st.say(SAY.retry); if (wrong > 1) items.find((y) => y.w.id === w.id).node.classList.add('glow'); locked = false; }
+          if (x.w.id === w.id) { store.saw(w.id, wrong === 0); st.settle(); await st.fly(x.node, slot, { scale: .9, ms: 380 }); slot.textContent = $('span:last-child', x.node).textContent; slot.classList.add('filled'); items.forEach((y) => { if (y !== x) y.node.classList.add('fade'); }); fx.good(); st.cheer(); if (isL) { await st.letter(w); await st.say(wordLine(w.word), w.word.so); } else await st.say(sentence(u, w), w.so); await st.sleep(300); res(); } else { wrong++; st.misses++; fx.soft(); x.node.classList.add('wobble'); await st.sleep(420); x.node.classList.remove('wobble', 'sel'); slot.classList.remove('ready'); sel = null; noHand = handCarry(st, items.map((y) => y.node), slot, 6000); await st.say(SAY.retry); if (wrong > 1) items.find((y) => y.w.id === w.id).node.classList.add('glow'); locked = false; }
         } catch (e) {
           if (!(e instanceof Gone)) throw e;
           // tapping Nirig cuts "try again" short: the child must still be able to answer
@@ -49,7 +46,8 @@ export async function test(st, words, box, pool5) {
         }
       };
       items.forEach((x) => {
-        x.node.onclick = () => { if (locked) return; st.arm(); if (sel === x) { place(x); return; } st.turn++; sel = x; items.forEach((y) => y.node.classList.toggle('sel', y === x)); slot.classList.add('ready'); fx.tap(); (isL ? st.letter(x.w) : st.name(x.w)).catch(() => {}); };
+        x.node.onclick = () => { if (locked) return; st.arm(); noHand(); if (sel === x) { place(x); return; } st.turn++; sel = x; items.forEach((y) => y.node.classList.toggle('sel', y === x)); slot.classList.add('ready'); noHand = handOn(st, slot, 400); fx.tap(); (isL ? st.letter(x.w) : st.name(x.w)).catch(() => {}); };
+        x.node.addEventListener('pointerdown', () => noHand());
         draggable(x.node, { zone: () => [slot, $('.sent', q)], onDrop: () => place(x) });
       });
       slot.onclick = () => { if (sel) place(sel); };

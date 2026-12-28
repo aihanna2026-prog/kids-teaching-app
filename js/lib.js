@@ -47,15 +47,16 @@ export class Stage {
   // the thing says its own name, then the question comes again.
   find(items, target, { onWrong, askAgain, wrongSay } = {}) {
     return new Promise((resolve, reject) => {
-      let miss = 0, busy = false; const right = items.find((x) => x.w.id === target.w.id || x === target);
+      let miss = 0, busy = false; const show = (wait) => handOver(this, items.map((x) => x.node), wait);
+      let noHand = show(this.shown ? 6000 : 300); this.shown = true; const right = items.find((x) => x.w.id === target.w.id || x === target);
       const glow = () => right.node.classList.add('glow'); this.glow = glow;
-      const off = () => { items.forEach((x) => { x.node.onclick = null; x.node.classList.remove('glow'); }); this.settle(); };
+      const off = () => { noHand(); items.forEach((x) => { x.node.onclick = null; x.node.classList.remove('glow'); }); this.settle(); };
       this.cleanups.push(() => reject(new Gone()));
       items.forEach((x) => {
         x.node.onclick = async () => {
-          if (!this.alive) return; this.arm();
+          if (!this.alive) return; this.arm(); noHand();
           if (x === right) { store.saw(target.w.id, miss === 0); off(); fx.pop(); resolve({ miss, item: x }); return; }
-          if (busy) return; busy = true; miss++; this.misses++; fx.soft();
+          noHand = show(6000); if (busy) return; busy = true; miss++; this.misses++; fx.soft();
           x.node.classList.remove('wobble'); void x.node.offsetWidth; x.node.classList.add('wobble');
           try {
             await onWrong?.(x); if (wrongSay) await wrongSay(x); else await this.name(x.w);
@@ -79,14 +80,35 @@ export class Stage {
     await an.finished; if (hide) node.style.visibility = 'hidden'; this.check();
   }
 }
-// A hand that shows where to tap, when nothing has happened for a moment.
+// The hand that shows what to do.
 export const HAND = '<path d="M-6 4 C-14 -8 4 -18 11 -6 L30 26 C36 18 48 22 50 30 C58 25 68 30 70 38 C80 36 88 44 90 54 L96 82 C98 98 84 112 66 112 L52 112 C42 112 34 106 28 98 L4 70 C-4 58 10 48 20 56 L26 62Z" fill="#fff" stroke="#1F3F4A" stroke-width="5" stroke-linejoin="round"/>';
-export function handOn(st, node, wait = 1500) {
-  let h = null; const t = setTimeout(() => {
-    if (!st.alive || !node.isConnected) return; const r = node.getBoundingClientRect();
-    h = el(`<div class="hand"><svg viewBox="-16 -20 124 142">${HAND}</svg></div>`); h.style.left = `${Math.min(r.left + r.width / 2, innerWidth - 78)}px`; h.style.top = `${r.top + r.height * 0.55}px`; st.root.append(h);
-  }, window.__fast ? 1 : wait);
-  const off = () => { clearTimeout(t); h?.remove(); }; st.cleanups.push(off); node.addEventListener('pointerdown', off, { once: true }); return off;
+const newHand = () => el(`<div class="hand"><svg viewBox="-16 -20 124 142">${HAND}</svg></div>`);
+const aim = (h, node) => { const r = node.getBoundingClientRect(); h.style.left = `${Math.max(0, Math.min(r.left + r.width / 2, innerWidth - 78))}px`; h.style.top = `${Math.max(0, Math.min(r.top + r.height * 0.55, innerHeight - 90))}px`; };
+// Shows a hand after `wait` and keeps calling step() until off() is called. off() may be called more than once.
+function hand(st, wait, every, step) {
+  let h = null, loop = 0;
+  const t = setTimeout(() => { if (!st.alive) return; h = newHand(); if (step(h) === false) { off(); return; } st.root.append(h); loop = setInterval(() => { if (step(h) === false) off(); }, every); }, window.__fast ? 1 : wait);
+  function off() { clearTimeout(t); clearInterval(loop); h?.remove(); }
+  st.cleanups.push(off); return off;
+}
+// One thing to tap. The hand follows it, because figures walk and bounce.
+export function handOn(st, node, wait = 150) {
+  const off = hand(st, wait, 120, (h) => { if (!node.isConnected) return false; aim(h, node); return true; });
+  node.addEventListener('pointerdown', off, { once: true }); return off;
+}
+// A choice: the hand visits every option in turn, so it shows what to do and never which one is right.
+export function handOver(st, nodes, wait = 300) {
+  let i = 0;
+  return hand(st, wait, 1100, (h) => { const left = nodes.filter((n) => n.isConnected); if (!left.length) return false; h.classList.add('over'); aim(h, left[i++ % left.length]); return true; });
+}
+// The test: carry a word up to the gap. Every word is carried in turn, for the same reason.
+export function handCarry(st, nodes, target, wait = 300) {
+  let i = 0;
+  return hand(st, wait, 2400, (h) => {
+    const left = nodes.filter((n) => n.isConnected && !n.classList.contains('gone')); if (!left.length || !target.isConnected) return false;
+    const a = left[i++ % left.length].getBoundingClientRect(), b = target.getBoundingClientRect(); h.classList.add('carry');
+    h.style.left = `${a.left + a.width / 2}px`; h.style.top = `${a.top + a.height * 0.5}px`; h.style.setProperty('--tx', `${b.left + b.width / 2 - a.left - a.width / 2}px`); h.style.setProperty('--ty', `${b.top + b.height * 0.4 - a.top - a.height * 0.5}px`); return true;
+  });
 }
 export const stars = (m) => (m <= 2 ? 3 : m <= 6 ? 2 : 1);
 

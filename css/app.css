@@ -338,3 +338,9 @@ svg{display:block}em{font-style:normal}
 @media (orientation:portrait){.meet{grid-auto-flow:row;gap:14px}}.teach{gap:1.6vh!important}.meetcard b{padding:0 6px}
 .meetcard .ear2{top:14px;right:14px;bottom:auto}
 .sp.off{filter:grayscale(1) brightness(.8)}
+.hand.over{transition:left .55s ease-in-out,top .55s ease-in-out}
+.sp.named{z-index:8}.sp.named .in{filter:drop-shadow(0 0 7px #F6CF7A) drop-shadow(0 0 16px #E9B872)}
+.nameplate{background:#fff;color:#B06F1E;box-shadow:0 0 0 7px var(--gold),var(--shadow)}
+.nameplate{white-space:nowrap}.nameplate.long{font-size:clamp(28px,7.4vmin,58px);padding:8px 24px}
+/* numbers: the figure stands beside its name, so neither covers the other */
+@media (orientation:landscape){.tale:has(.digit) .nameplate{left:auto;right:calc(50% - var(--k) * 9);translate:0 0}}

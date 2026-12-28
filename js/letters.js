@@ -29,14 +29,14 @@ export async function letters(st, u, l, box) {
 // 1. Learn: one big letter, its sound, and one word that starts with it
 async function learn(st, w, area) {
   area.innerHTML = `<div class="learn"><button class="bigletter"><b>${w.up}</b><b class="low">${w.low}</b><span class="ear2">${icon('sound')}</span></button><button class="bigword">${pic(w.word.id)}${spelled(w)}</button></div><button class="next" aria-label="Sii wad">${icon('play')}</button>`;
-  const L = $('.bigletter', area), W = $('.bigword', area), next = $('.next', area);
+  const L = $('.bigletter', area), W = $('.bigword', area), next = $('.next', area); let noHand = null;
   const show = async () => {
     const t = st.turn; st.caption(`Kani waa ${w.up}`, w.up); L.classList.add('hop'); await st.letter(w); L.classList.remove('hop'); await st.sleep(500); if (t !== st.turn) throw new Gone(); // the child already moved on
-    W.classList.add('in', 'hop'); await st.say(wordLine(w.word), w.up); W.classList.remove('hop'); next.classList.add('in');
+    W.classList.add('in', 'hop'); await st.say(wordLine(w.word), w.up); W.classList.remove('hop'); next.classList.add('in'); noHand?.(); noHand = handOn(st, next);
   };
   L.onclick = W.onclick = () => { fx.tap(); st.arm(); go(st.repeat()); };
   go(st.ask(show));
-  await new Promise((res, rej) => { st.cleanups.push(() => rej(new Gone())); next.onclick = () => { fx.pop(); st.settle(); res(); }; });
+  await new Promise((res, rej) => { st.cleanups.push(() => rej(new Gone())); next.onclick = () => { noHand?.(); fx.pop(); st.settle(); res(); }; });
 }
 
 // 2. Practice: find the letter just learned, first among 2, then among 3
@@ -53,7 +53,7 @@ async function practice(st, w, area) {
     const again = $('.again', area), hear = async () => { again?.classList.add('on'); try { await st.letter(w); } finally { again?.classList.remove('on'); } };
     const ask = async () => { if (listen) st.caption('Raadi …'); else st.caption(`Raadi ${w.up}!`, `${w.up}!`); await st.speakLine(SAY.find); await hear(); };
     if (again) again.onclick = () => { st.arm(); st.turn++; go(hear()); };
-    go(st.ask(ask)); if (taught.length === 1) handOn(st, items.find((x) => x.w === w).node, 3500);
+    go(st.ask(ask));
     const { item } = await st.find(items, { w }, { askAgain: ask });
     items.forEach((x) => { if (x !== item) x.node.classList.add('fade'); }); item.node.classList.add('found'); again?.replaceWith(el(`<b>${w.up}</b>`)); if (chip) chip.textContent = w.up; st.caption(w.up, w.up); fx.good(); st.cheer(); await st.letter(w); await st.sleep(500);
   }
