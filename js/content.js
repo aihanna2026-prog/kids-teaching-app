@@ -4,7 +4,7 @@
 
 import { STORIES, storyLines } from './stories.js';
 
-const STORIES_READY = false; // the other stories stay hidden until they have been checked
+const STORIES_READY = true; // the other stories stay hidden until they have been checked
 
 export const APP_NAME = 'Nirig'; // working title, change it here and in manifest.webmanifest + index.html
 

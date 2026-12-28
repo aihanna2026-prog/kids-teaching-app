@@ -322,7 +322,7 @@ svg{display:block}em{font-style:normal}
 .nirig.aloft{bottom:calc(var(--base) + var(--k)*22)!important;transition:bottom .9s}.nirig.aloft>.in{animation:float 2s ease-in-out infinite}
 .tale.in-room .sky{background:linear-gradient(#F6E7D3,#FBF3E6)}.tale.in-room .hills,.tale.in-room .tufts,.tale.in-room .sunball{display:none}.tale.in-room .ground{height:26%;border-radius:0;background:linear-gradient(#DDB88C,#CFA673)}.tale.in-room .sky::after{opacity:0}.tale.in-room.eve .sky{background:linear-gradient(#E7CDBB,#F3E2D0)}
 .tale.in-river .ground::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(#8CCBE0,#6DB7D6);border-radius:50% 50% 0 0/14% 14% 0 0}
-.cardy>.in>svg{overflow:hidden!important;border-radius:14%}.chap.night .cast2{filter:none}.digit{z-index:8}.broken>.in{transform:rotate(78deg);transform-origin:80% 90%}
+.cardy>.in>svg{overflow:hidden!important;border-radius:14%}.chap.night .cast2{filter:none}.digit{z-index:8}.broken>.in{transform:rotate(-80deg);transform-origin:50% 75%}
 .rock{z-index:4}.roll{transform:translateX(120vw) rotate(900deg)!important;transition:transform 1s ease-in!important}.push{transform:translateX(26px) rotate(7deg);animation:shiver .14s infinite}
 .buddy{z-index:6}.buddy svg{transform:scaleX(-1)}.comein>.in{animation:runin .5s}@keyframes runin{from{transform:translateX(-80vw)}}
 .calls{position:absolute;left:0;right:0;top:max(23%,170px);display:flex;justify-content:center;gap:14px;z-index:9}.call{width:clamp(84px,min(27vw,20vh),130px);background:#fff;border-radius:30px;padding:10px;box-shadow:var(--shadow);font-size:20px;animation:rise .4s}.call .pic{height:calc(min(27vw,20vh)*.6)}.call.used{opacity:.25}
@@ -337,3 +337,4 @@ svg{display:block}em{font-style:normal}
 @media (orientation:landscape){.nameplate{top:clamp(8px,8vh,64px);font-size:clamp(32px,9vmin,66px);z-index:19}}
 @media (orientation:portrait){.meet{grid-auto-flow:row;gap:14px}}.teach{gap:1.6vh!important}.meetcard b{padding:0 6px}
 .meetcard .ear2{top:14px;right:14px;bottom:auto}
+.sp.off{filter:grayscale(1) brightness(.8)}

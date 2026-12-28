@@ -14,7 +14,7 @@ const TALKS = new Set(['animals', 'family']); // these words are somebody, so th
 const shade = (hex, f) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
 
 export async function chapter(st, unit, lesson, box) {
-  const plan = lesson.story, sets = plan.set.split(' '), time = sets[0], place = sets[1] ? `in-${sets[1]}` : '';
+  const plan = lesson.story, sets = plan.set.split(' '), TIMES = ['day', 'dawn', 'eve', 'night'], time = sets.find((x) => TIMES.includes(x)) || 'day', place = sets.filter((x) => !TIMES.includes(x)).map((x) => `in-${x}`).join(' ');
   const S = openStage(st, box, time, `chap ${place}`), { world, add, at, tell, speak, tap, act, quiet, move, keep, N, nir, cast } = S;
   const has = {}; let fat = 1;
   const person = (id, x, w) => { const n = add(pic(id), x, 0, w, `pal p-${id}`); has[id] = n; return n; };
@@ -22,7 +22,7 @@ export async function chapter(st, unit, lesson, box) {
   if (plan.cast) { const c = person(...plan.cast); if (!plan.brief) keep.add(c); }
   const itemPic = () => (plan.item === 'timir' ? datePic() : pic(plan.item));
 
-  const setTime = (t) => { ['day', 'dawn', 'eve', 'night'].forEach((c) => world.classList.toggle(c, c === t)); };
+  const setTime = (t) => { TIMES.forEach((c) => world.classList.toggle(c, c === t)); };
   const line = async (text, T, B, w) => {
     const i = text.indexOf(':'), who = text.slice(0, i), say = text.slice(i + 1), summon = !/^[NTB*]$/.test(who) && !has[who]?.isConnected && !T ? person(who, 12, 32) : null; if (summon) { summon.classList.add('boing'); await st.sleep(400); }
     const node = who === 'N' ? N : who === 'T' ? T : who === 'B' ? B : has[who];
@@ -46,11 +46,13 @@ export async function chapter(st, unit, lesson, box) {
     hatch: async (T) => { quiet(); await act(T, 'rumble', 800); T.classList.add('hidden'); fx.good(); const c = person('digaagad', 6, 26); c.classList.add('beast', 'boing'); await st.sleep(700); },
     tint: (T, B, w) => paint(w.color), untint: () => paint(null),
     place: async (T, B, w, x, y, size, up) => { quiet(); T.classList.add('built'); if (up) T.classList.add('upright'); put(T, +x, +y, +size); fx.pop(); await st.sleep(700); },
-    ride: async (T) => { quiet(); keep.add(T); T.classList.add('raft'); N.classList.add('onraft'); await st.sleep(700); await move(160, 2600); N.classList.remove('onraft'); await st.sleep(500); },
+    ride: async (T) => { quiet(); keep.add(T); T.classList.add('raft'); N.classList.add('onraft'); await st.sleep(700); await move(160, 2600); },
     rush: async (T) => { quiet(); await move(140, 1500); T.remove(); },
     crumbs: async () => { for (const [x, y] of [[4, 2], [30, 1], [38, 5]]) add(pic('timir'), x, y, 9, 'boing'); await st.sleep(500); },
     drum: async (T) => { for (let i = 0; i < 3; i++) { fx.knock(); await act(T, 'hopping', 260); } },
-    sleep: async () => { quiet(); nir.classList.add('asleep'); setTime('night'); const z = add('<span>z</span><span>z</span><span>z</span>', -14, 28, 12, 'zzz'); keep.add(z); has.z = z; await st.sleep(1000); },
+    // everybody of this story together in one picture
+    crowd: async (T) => { quiet(); T.classList.add('hidden'); for (const [i, [x, y]] of [[0, 25], [15, 27], [30, 24], [6, 3], [24, 2]].entries()) { add(pic(lesson.words[i].id), x, y, 15, 'pal boing'); fx.pop(); await st.sleep(180); } await st.sleep(400); },
+    sleep: async (T, B, w) => { quiet(); cast.querySelectorAll('.digit').forEach((n) => n.remove()); if (w?.id === 'nal') T.classList.add('off'); nir.classList.add('asleep'); setTime('night'); const z = add('<span>z</span><span>z</span><span>z</span>', -14, 28, 12, 'zzz'); keep.add(z); has.z = z; await st.sleep(1000); },
     wake: async () => { has.z?.remove(); nir.classList.remove('asleep'); setTime('day'); await act(N, 'startle', 600); },
     float: async (T) => { quiet(); put(T, -22, 53, 24); await st.sleep(500); N.classList.add('aloft'); put(T, -22, 53, 24); keep.add(T); has.up = T; await st.sleep(900); },
     break: async (T) => { quiet(); fx.knock(); T.classList.add('broken'); await act(N, 'tumble', 800); }, sweat: async () => { await wetter(); },
@@ -64,7 +66,7 @@ export async function chapter(st, unit, lesson, box) {
   }
 
   // How a word comes into the picture. The child's tap is always what makes it happen.
-  const X = plan.pot ? 16 : 6;
+  const X = plan.pot ? 13 : 6;
   const W = TALKS.has(unit.id) ? 34 : 30, card = unit.id === 'body' ? 'cardy' : '';
   const soft = unit.id === 'animals' ? 'beast' : '';
   async function enter(w, how) {
@@ -77,8 +79,8 @@ export async function chapter(st, unit, lesson, box) {
     } else if (kind === 'from') {
       const art = by === 'rinji' ? pic(by).replace(/#EE9440/g, w.color) : pic(by); B = add(art, X, 6, W, 'boing'); await tap(B, 1100); fx.good(); T = thing(X, 8, 'boing'); B.classList.add('spent'); await st.sleep(500);
     } else if (kind === 'by') {
-      B = person(by, 60, W + 4); keep.delete(B); if (unit.id !== 'home') B.classList.add('beast'); await st.sleep(60); put(B, X + 6, 0); await st.sleep(700);
-      T = add(pic(w.id), X - 6, 6, 22, 'word held boing'); await tap(T, 1100); fx.good();
+      B = person(by, 60, 33); keep.delete(B); if (unit.id !== 'home') B.classList.add('beast'); await st.sleep(60); put(B, X + 4, 0); await st.sleep(700);
+      T = add(pic(w.id), X - 8, 6, 21, 'word held boing'); await tap(T, 1100); fx.good();
     } else if (kind === 'count') {
       const n = w.n, cols = n > 5 ? 5 : 3, size = n > 5 ? 7.6 : 11, units = [];
       const first = add(itemPic(), X + 6, 10, 20, 'boing'); await tap(first, 1100); first.remove();
@@ -94,7 +96,8 @@ export async function chapter(st, unit, lesson, box) {
   }
 
   // ---- the story
-  await st.sleep(300); await line(plan.start); await st.sleep(300);
+  await st.sleep(300); for (const s of plan.start) { if (s[0] === '!') await DO[s.slice(1)](); else await line(s); }
+  if (plan.brief) { quiet(); const c = has[plan.cast[0]]; c.classList.add('fadeout'); await st.sleep(420); c.remove(); }
   for (let i = 0; i < plan.beats.length; i++) {
     const [id, how, ...steps] = plan.beats[i], w = wordById(id);
     if (has.up) { N.classList.remove('aloft'); has.up.remove(); has.up = null; await st.sleep(500); }
@@ -115,5 +118,7 @@ export async function chapter(st, unit, lesson, box) {
   }
   if (plan.build) { const all = [...cast.querySelectorAll('.built')]; all.forEach((n) => act(n, 'hopping', 420).catch(() => {})); fx.win(); await st.sleep(500); }
   if (plan.mother) { await move(80, 1500); keep.add(add(mother(), 60, 0, 54, 'mama')); await st.sleep(60); put($('.mama', cast), -11, 0); await st.sleep(800); }
+  const last = plan.end.slice(0, plan.end.indexOf(':'));
+  if (!/^[N*]$/.test(last) && !has[last]?.isConnected) { quiet(); [...cast.children].filter((n) => !keep.has(n)).forEach((n) => n.classList.add('fadeout')); await st.sleep(400); }
   st.confetti(30); fx.win(); await line(plan.end, null, null); st.progress(1); await st.sleep(900); S.close();
 }
