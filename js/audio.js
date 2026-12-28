@@ -3,13 +3,14 @@ import { clipName, allPhrases } from './content.js';
 import { store } from './store.js';
 let have = new Set(), letters = new Set(), ctx = null, current = null, token = 0;
 export const voiceInfo = { clips: 0, total: 0, letters: 0, browserVoice: false };
-const known = new Map(allPhrases().map((p) => [p.text, p.file]));
+const known = new Map(allPhrases().map((p) => [p.text, p]));
+const needed = [...known.values()].filter((p) => !p.parts);
 export async function loadManifest() {
-  voiceInfo.total = known.size;
+  voiceInfo.total = needed.length;
   try {
     const m = await (await fetch('audio/manifest.json')).json();
     have = new Set(m.voice); letters = new Set(m.letters);
-    voiceInfo.clips = [...known.values()].filter((f) => have.has(f)).length; voiceInfo.letters = letters.size;
+    voiceInfo.clips = needed.filter((p) => have.has(p.file)).length; voiceInfo.letters = letters.size;
   } catch { /* no clips yet */ }
 }
 // Until the clips exist, use a Somali voice if the browser has one (Microsoft Edge does).
@@ -20,9 +21,10 @@ if (window.speechSynthesis) { findVoice(); speechSynthesis.addEventListener?.('v
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export function hush() { token++; if (current) { current.pause(); current = null; } window.speechSynthesis?.cancel(); }
 
-function playFile(url) {
+const load = (url) => { const a = new Audio(url); a.preload = 'auto'; return a; };
+function playFile(clip) {
   return new Promise((done) => {
-    const a = new Audio(url); current = a;
+    const a = typeof clip === 'string' ? load(clip) : clip; current = a;
     a.preservesPitch = true; a.playbackRate = store.s.set.slow ? 0.82 : 1;
     const guard = setTimeout(done, 9000);
     const end = () => { clearTimeout(guard); done(); };
@@ -35,8 +37,13 @@ function playFile(url) {
 export async function say(text) {
   hush(); const mine = token;
   if (!known.has(text)) console.error('line is not in the voice list:', text);
-  const f = known.get(text) || clipName(text);
+  const p = known.get(text), f = p?.file || clipName(text), parts = p?.parts?.map(clipName);
   if (have.has(f)) await playFile(`audio/voice/${f}.mp3`);
+  else if (parts?.every((x) => have.has(x))) {
+    // load all the parts first, so there is no hole in the middle of the sentence
+    const urls = parts.map((x) => `audio/voice/${x}.mp3`), ready = urls.map(load);
+    for (const a of ready) { await playFile(a); if (mine !== token) return false; }
+  }
   else if (soVoice) await new Promise((r) => { const u = new SpeechSynthesisUtterance(text); u.voice = soVoice; u.lang = soVoice.lang; u.rate = store.s.set.slow ? 0.6 : 0.75; const g = setTimeout(r, 7000); u.onend = u.onerror = () => { clearTimeout(g); r(); }; speechSynthesis.speak(u); });
   else await wait(window.__fast ? 5 : 1000 + text.length * 60);
   return mine === token;

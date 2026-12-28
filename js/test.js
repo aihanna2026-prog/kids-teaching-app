@@ -37,7 +37,11 @@ export async function test(st, words, box) {
         if (locked || !st.alive) return; locked = true; st.turn++; st.arm();
         try {
           if (x.w.id === w.id) { store.saw(w.id, wrong === 0); st.settle(); await st.fly(x.node, slot, { scale: .9, ms: 380 }); slot.textContent = $('span:last-child', x.node).textContent; slot.classList.add('filled'); items.forEach((y) => { if (y !== x) y.node.classList.add('fade'); }); fx.good(); st.cheer(); if (isL) { await st.letter(w); await st.say(wordLine(w.word), w.word.so); } else await st.say(sentence(u, w), w.so); await st.sleep(300); res(); } else { wrong++; st.misses++; fx.soft(); x.node.classList.add('wobble'); await st.sleep(420); x.node.classList.remove('wobble', 'sel'); slot.classList.remove('ready'); sel = null; await st.say(SAY.retry); if (wrong > 1) items.find((y) => y.w.id === w.id).node.classList.add('glow'); locked = false; }
-        } catch (e) { if (!(e instanceof Gone)) throw e; }
+        } catch (e) {
+          if (!(e instanceof Gone)) throw e;
+          // tapping Nirig cuts "try again" short: the child must still be able to answer
+          if (st.alive && x.w.id !== w.id) { x.node.classList.remove('wobble', 'sel'); slot.classList.remove('ready'); sel = null; locked = false; }
+        }
       };
       items.forEach((x) => {
         x.node.onclick = () => { if (locked) return; st.arm(); if (sel === x) { place(x); return; } st.turn++; sel = x; items.forEach((y) => y.node.classList.toggle('sel', y === x)); slot.classList.add('ready'); fx.tap(); (isL ? st.letter(x.w) : st.name(x.w)).catch(() => {}); };

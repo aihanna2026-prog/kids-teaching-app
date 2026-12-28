@@ -263,11 +263,16 @@ export const wordById = (id) => ALL_WORDS.get(id);
 export const ALL_WORDS = new Map();
 UNITS.forEach((u) => u.words.forEach((w) => ALL_WORDS.set(w.id, w)));
 LETTERS.forEach((l) => { if (!ALL_WORDS.has(l.word.id)) ALL_WORDS.set(l.word.id, l.word); });
+const ALL_WORDS_SAID = new Set([...ALL_WORDS.values()].map(wordLine));
 
-// Every line the computer voice has to speak. Letters are not here: hanna records those.
+// Every line the voice has to speak. Letters are not here: those are recorded separately.
+// A line with `parts` does not need its own clip. The app joins shorter clips, "Kani waa" + "Geel",
+// so each word is recorded once. If the whole line is recorded too, the app uses that instead.
 export function allPhrases() {
   const out = new Map();
-  const add = (text, kind) => { if (text && !out.has(text)) out.set(text, kind); };
+  const add = (text, kind, parts) => { if (text && !out.has(text)) out.set(text, { kind, parts }); };
+  const join = (text, kind, parts) => { parts.forEach((t) => { if (!ALL_WORDS_SAID.has(t)) add(t, 'opener'); }); add(text, kind, parts); };
+  const opener = (text, w) => text.slice(0, text.indexOf(w.so)).trim();
   ALL_WORDS.forEach((w) => { if (!w.isLetter) add(wordLine(w), 'word'); });
   Object.values(SAY).forEach((t) => add(t, 'line'));
   PRAISE.forEach((t) => add(t, 'line'));
@@ -280,14 +285,17 @@ export function allPhrases() {
       if (u.letters) return;
       if (!l.tale) { add(l.intro, 'story'); l.lines.forEach((t) => add(t, 'story')); add(eitherLine(l.words[0], l.words[1]), 'story'); }
       l.words.forEach((w, i) => {
-        add(sentence(u, w), 'sentence');
-        if (u.id === 'family') add(u.ask(w, GIFTS[i][1]), 'line'); else add(u.ask(w), 'line');
-        if (w.mix) add(mixLine(ALL_WORDS.get(w.mix[0]), ALL_WORDS.get(w.mix[1])), 'line');
+        join(sentence(u, w), 'sentence', [u.frame(w), wordLine(w)]);
+        // Family and Body change the end of the word ("Madaxa dhaq!"), so without a full clip only the word is said.
+        if (u.id === 'family') join(u.ask(w, GIFTS[i][1]), 'line', [wordLine(w)]);
+        else if (u.id === 'body') join(u.ask(w), 'line', [wordLine(w)]);
+        else join(u.ask(w), 'line', [opener(u.ask(w), w), wordLine(w)]);
+        if (w.mix) { const [a, b] = w.mix.map((id) => ALL_WORDS.get(id)); join(mixLine(a, b), 'line', [wordLine(a), 'iyo', wordLine(b)]); }
       });
-      if (u.id === 'food') ORDER_PAIRS.forEach(([a, b]) => add(orderLine(l.words[a], l.words[b]), 'line'));
+      if (u.id === 'food') ORDER_PAIRS.forEach(([a, b]) => join(orderLine(l.words[a], l.words[b]), 'line', [u.frame(), wordLine(l.words[a]), 'iyo', wordLine(l.words[b])]));
     });
   });
-  return [...out].map(([text, kind]) => ({ text, kind, file: clipName(text) }));
+  return [...out].map(([text, p]) => ({ text, ...p, file: clipName(text) }));
 }
 
 export function clipName(text) {
