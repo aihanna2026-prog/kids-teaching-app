@@ -1,0 +1,66 @@
+// Voice clips, letter recordings and soft sound effects.
+import { clipName, allPhrases } from './content.js';
+import { store } from './store.js';
+let have = new Set(), letters = new Set(), ctx = null, current = null, token = 0;
+export const voiceInfo = { clips: 0, total: 0, letters: 0, browserVoice: false };
+const known = new Map(allPhrases().map((p) => [p.text, p.file]));
+export async function loadManifest() {
+  voiceInfo.total = known.size;
+  try {
+    const m = await (await fetch('audio/manifest.json')).json();
+    have = new Set(m.voice); letters = new Set(m.letters);
+    voiceInfo.clips = [...known.values()].filter((f) => have.has(f)).length; voiceInfo.letters = letters.size;
+  } catch { /* no clips yet */ }
+}
+// Until the clips exist, use a Somali voice if the browser has one (Microsoft Edge does).
+let soVoice = null;
+const findVoice = () => { soVoice = window.speechSynthesis?.getVoices().find((v) => /^so/i.test(v.lang)) || null; voiceInfo.browserVoice = !!soVoice; };
+if (window.speechSynthesis) { findVoice(); speechSynthesis.addEventListener?.('voiceschanged', findVoice); }
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+export function hush() { token++; if (current) { current.pause(); current = null; } window.speechSynthesis?.cancel(); }
+
+function playFile(url) {
+  return new Promise((done) => {
+    const a = new Audio(url); current = a;
+    a.preservesPitch = true; a.playbackRate = store.s.set.slow ? 0.82 : 1;
+    const guard = setTimeout(done, 9000);
+    const end = () => { clearTimeout(guard); done(); };
+    a.onended = end; a.onerror = end; a.onpause = end;
+    a.play().catch(end);
+  });
+}
+// Says one line. Resolves when it has finished, also when there is no sound,
+// so the child always has time to look at the picture.
+export async function say(text) {
+  hush(); const mine = token;
+  if (!known.has(text)) console.error('line is not in the voice list:', text);
+  const f = known.get(text) || clipName(text);
+  if (have.has(f)) await playFile(`audio/voice/${f}.mp3`);
+  else if (soVoice) await new Promise((r) => { const u = new SpeechSynthesisUtterance(text); u.voice = soVoice; u.lang = soVoice.lang; u.rate = store.s.set.slow ? 0.6 : 0.75; const g = setTimeout(r, 7000); u.onend = u.onerror = () => { clearTimeout(g); r(); }; speechSynthesis.speak(u); });
+  else await wait(window.__fast ? 5 : 450 + text.length * 42);
+  return mine === token;
+}
+export async function sayLetter(id) {
+  hush(); const mine = token;
+  if (letters.has(id)) await playFile(`audio/letters/${id}.mp3`); else await wait(window.__fast ? 5 : 500);
+  return mine === token;
+}
+// ------------------------------------------------------------ soft effects
+export function unlock() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch { /* no audio */ } }
+function note(f, t = 0, d = 0.5, g = 0.12, type = 'sine') {
+  if (!ctx || !store.s.set.fx) return;
+  const o = ctx.createOscillator(), v = ctx.createGain(), at = ctx.currentTime + t;
+  o.type = type; o.frequency.value = f; v.gain.setValueAtTime(0, at); v.gain.linearRampToValueAtTime(g, at + 0.012); v.gain.exponentialRampToValueAtTime(0.0001, at + d);
+  o.connect(v).connect(ctx.destination); o.start(at); o.stop(at + d + 0.05);
+}
+export const fx = {
+  tap: () => note(520, 0, 0.18, 0.06),
+  good: () => { note(523, 0); note(659, 0.09); note(784, 0.18, 0.7); },
+  soft: () => { note(311, 0, 0.35, 0.07); note(277, 0.12, 0.4, 0.06); },
+  win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => note(f, i * 0.11, 0.9, 0.1)),
+  pop: () => note(880, 0, 0.12, 0.06),
+  knock: () => { note(150, 0, 0.12, 0.25, 'triangle'); note(150, 0.16, 0.12, 0.25, 'triangle'); },
+  splash: () => note(700 + Math.random() * 500, 0, 0.09, 0.025),
+  count: (n) => note(392 * Math.pow(2, (n % 10) / 12), 0, 0.35, 0.1),
+};

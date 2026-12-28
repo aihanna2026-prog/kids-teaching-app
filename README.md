@@ -1,0 +1,26 @@
+# Nirig: Somali for children aged 4 to 7
+
+A baby camel (*nirig*) travels home across ten places. Each place teaches a topic in two ways: **Sheeko** (story) or **Ciyaar** (a game that is different in every place). A sentence test opens the next place.
+
+It is a plain web app: no accounts, no tracking, works offline after the first visit, and can be installed on Android, iPhone and computers.
+
+## Run it on a computer
+`npx http-server -c-1 -p 8080 .` and open http://localhost:8080
+
+## Change the Somali
+All words, stories and sentences are in `js/content.js`. After a change:
+1. raise `VERSION` in `sw.js`, so installed apps update
+2. run the **Make the voice** action, which only makes the clips that are missing
+
+## Voice
+- **Everything except letters:** Actions > Make the voice > Run workflow. It needs two repository secrets, `AZURE_SPEECH_KEY` and `AZURE_SPEECH_REGION`. Never put the key in a file or a chat.
+- **Letters:** `node tools/cut-letters.mjs recording.m4a` cuts one recording into 26 clips.
+
+## Files
+| File | What it does |
+|---|---|
+| `js/content.js` | every word, story and sentence |
+| `js/story.js`, `js/games.js`, `js/test.js` | Sheeko, the ten Ciyaar games, the test |
+| `js/app.js` | map, screens, parent page |
+| `js/camel.js`, `people.js`, `bodyfig.js`, `scenes.js`, `art.js` | the drawings |
+| `sw.js` | offline use |

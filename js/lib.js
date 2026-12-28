@@ -1,0 +1,97 @@
+import { say, sayLetter, fx, hush } from './audio.js';
+import { camel } from './camel.js';
+import { store } from './store.js';
+import { PRAISE, wordLine, SAY } from './content.js';
+
+export const $ = (s, r = document) => r.querySelector(s);
+export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+export const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const pick = (a) => a[Math.floor(Math.random() * a.length)];
+export const others = (list, w, n) => shuffle(list.filter((x) => x.id !== w.id)).slice(0, n);
+
+export class Gone extends Error {}
+// A Stage belongs to one screen. When the child leaves, every pending step stops.
+export class Stage {
+  constructor(root) { this.root = root; this.alive = true; this.misses = 0; this.turn = 0; this.cleanups = []; }
+  end() { this.alive = false; hush(); clearTimeout(this.idleT); this.cleanups.forEach((f) => f()); }
+  check() { if (!this.alive) throw new Gone(); }
+  async sleep(ms) { await new Promise((r) => setTimeout(r, window.__fast ? Math.min(ms, 15) : ms)); this.check(); }
+  // caption: show the words while they are spoken
+  async say(text, mark) { this.check(); this.caption(text, mark); await this.speak(() => say(text)); }
+  // If the child answers while Nirig is still asking, the rest of the question is dropped.
+  async speak(fn) { const t = this.turn; this.talk(true); await fn(); if (t === this.turn) this.talk(false); this.check(); if (t !== this.turn) throw new Gone(); }
+  async letter(l) { this.check(); await this.speak(() => sayLetter(l.letter)); }
+  async name(w) { this.check(); if (w.isLetter) return this.letter(w); await this.speak(() => say(wordLine(w))); }
+  caption(text, mark) {
+    const c = $('.caption', this.root); if (!c) return;
+    c.textContent = '';
+    const i = mark ? text.toLowerCase().indexOf(mark.toLowerCase()) : -1;
+    if (i >= 0) { const b = document.createElement('b'); b.textContent = text.slice(i, i + mark.length); c.append(text.slice(0, i), b, text.slice(i + mark.length)); } else c.textContent = text;
+  }
+  talk(on) { $('.guide .camel', this.root)?.classList.toggle('talk', on); }
+  // The instruction that repeats when Nirig is tapped, or when nothing happens for a while.
+  ask(fn) { this.repeat = () => { this.turn++; return fn(); }; this.arm(); return this.repeat(); }
+  // Answered: stop repeating and drop whatever was still being asked.
+  settle() { this.turn++; this.repeat = null; this.talk(false); clearTimeout(this.idleT); hush(); }
+  arm() { clearTimeout(this.idleT); if (window.__fast) return; this.idleT = setTimeout(() => { if (this.alive && this.repeat) { this.glow?.(); this.repeat().catch(() => {}); this.arm(); } }, 14000); }
+  async praise(text) { fx.good(); this.cheer(); await this.say(text || pick(PRAISE)); }
+  cheer() { const c = $('.guide .camel', this.root); if (c) { c.classList.remove('happy'); void c.getBoundingClientRect(); c.classList.add('happy'); setTimeout(() => c.classList.remove('happy'), 1100); } }
+  progress(v) { const b = $('.bar i', this.root); if (b) b.style.width = `${Math.round(v * 100)}%`; }
+  // Wait until the child finds the right thing. A wrong tap is never punished:
+  // the thing says its own name, then the question comes again.
+  find(items, target, { onWrong, askAgain, wrongSay } = {}) {
+    return new Promise((resolve, reject) => {
+      let miss = 0, busy = false; const right = items.find((x) => x.w.id === target.w.id || x === target);
+      const glow = () => right.node.classList.add('glow'); this.glow = glow;
+      const off = () => { items.forEach((x) => { x.node.onclick = null; x.node.classList.remove('glow'); }); this.settle(); };
+      this.cleanups.push(() => reject(new Gone()));
+      items.forEach((x) => {
+        x.node.onclick = async () => {
+          if (!this.alive) return; this.arm();
+          if (x === right) { store.saw(target.w.id, miss === 0); off(); fx.pop(); resolve({ miss, item: x }); return; }
+          if (busy) return; busy = true; miss++; this.misses++; fx.soft();
+          x.node.classList.remove('wobble'); void x.node.offsetWidth; x.node.classList.add('wobble');
+          try {
+            await onWrong?.(x); if (wrongSay) await wrongSay(x); else await this.name(x.w);
+            if (miss >= 2) glow();
+            busy = false; await this.sleep(150); await askAgain?.();
+          } catch (e) { if (!(e instanceof Gone)) throw e; } finally { busy = false; }
+        };
+      });
+    });
+  }
+  confetti(n = 26) {
+    const box = el('<div class="confetti"></div>');
+    for (let i = 0; i < n; i++) { const s = document.createElement('i'); s.style.cssText = `left:${Math.random() * 100}%;background:${pick(['#E9B872', '#2F6F77', '#BFDAD9', '#EFA0B4', '#8CC7D8'])};animation-delay:${Math.random() * 0.7}s;animation-duration:${2 + Math.random() * 1.4}s;transform:rotate(${Math.random() * 360}deg)`; box.append(s); }
+    this.root.append(box); setTimeout(() => box.remove(), 4500);
+  }
+  // fly a node to another node's centre
+  async fly(node, target, { scale = 0.4, ms = 520, hide = true } = {}) {
+    const a = node.getBoundingClientRect(), b = target.getBoundingClientRect();
+    const dx = b.left + b.width / 2 - a.left - a.width / 2, dy = b.top + b.height / 2 - a.top - a.height / 2;
+    const an = node.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx * 0.5}px,${dy * 0.5 - 60}px) scale(${(1 + scale) / 2 + 0.1})`, offset: 0.5 }, { transform: `translate(${dx}px,${dy}px) scale(${scale})` }], { duration: window.__fast ? 10 : ms, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'forwards' });
+    await an.finished; if (hide) node.style.visibility = 'hidden'; this.check();
+  }
+}
+export const stars = (m) => (m <= 2 ? 3 : m <= 6 ? 2 : 1);
+
+// Drag with a finger or mouse. A simple tap still counts as a click.
+export function draggable(node, { onDrop, zone }) {
+  node.style.touchAction = 'none';
+  node.addEventListener('pointerdown', (e) => {
+    const x0 = e.clientX, y0 = e.clientY; let moved = false; node.setPointerCapture(e.pointerId);
+    const move = (ev) => { const dx = ev.clientX - x0, dy = ev.clientY - y0; if (!moved && Math.hypot(dx, dy) < 10) return; moved = true; node.classList.add('dragging'); node.style.translate = `${dx}px ${dy}px`; };
+    const up = (ev) => {
+      node.removeEventListener('pointermove', move); node.removeEventListener('pointerup', up); node.removeEventListener('pointercancel', up);
+      node.classList.remove('dragging'); node.style.translate = '';
+      if (!moved) return;
+      const stop = (c) => { c.stopImmediatePropagation(); c.preventDefault(); }; node.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => node.removeEventListener('click', stop, { capture: true }), 60);
+      const hit = zone().find((z) => { const r = z.getBoundingClientRect(); return ev.clientX > r.left - 25 && ev.clientX < r.right + 25 && ev.clientY > r.top - 25 && ev.clientY < r.bottom + 25; });
+      if (hit) onDrop(hit);
+    };
+    node.addEventListener('pointermove', move); node.addEventListener('pointerup', up); node.addEventListener('pointercancel', up);
+  });
+}
+export const guide = () => `<button class="guide" aria-label="Ku celi">${camel()}<span class="bubble"><span class="caption"></span><i class="ear"></i></span></button>`;
+export { SAY, wordLine };
