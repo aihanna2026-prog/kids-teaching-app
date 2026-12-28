@@ -234,7 +234,6 @@ export const SAY = {
   streak: 'Tilmaan bilaash ah baad heshay!',
   welcome: 'Soo dhowow!',
   mix: 'Aan soo celinno!',
-  trace: 'Qor xarafka!',
   find: 'Raadi xarafka!',
   unlock: 'Sheekooyinka iyo ciyaaraha waa la furay!',
 };

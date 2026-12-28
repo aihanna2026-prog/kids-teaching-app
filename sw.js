@@ -1,9 +1,9 @@
 // Keeps the whole app on the device after the first visit.
 // Change VERSION whenever any file changes, so installed apps pick up the update.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const SHELL = `nirig-shell-${VERSION}`, SOUND = 'nirig-sound';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'fonts/quicksand.woff2', 'audio/manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
-  ...['app', 'content', 'store', 'audio', 'lib', 'camel', 'people', 'bodyfig', 'art', 'icons', 'scenes', 'story', 'tale', 'letters', 'strokes', 'games', 'test'].map((f) => `js/${f}.js`)];
+  ...['app', 'content', 'store', 'audio', 'lib', 'camel', 'people', 'bodyfig', 'art', 'icons', 'scenes', 'story', 'tale', 'letters', 'games', 'test'].map((f) => `js/${f}.js`)];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil((async () => {

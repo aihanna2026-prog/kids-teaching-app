@@ -21,7 +21,14 @@ if (window.speechSynthesis) { findVoice(); speechSynthesis.addEventListener?.('v
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export function hush() { token++; if (current) { current.pause(); current = null; } window.speechSynthesis?.cancel(); }
 
-const load = (url) => { const a = new Audio(url); a.preload = 'auto'; return a; };
+// Fetch the sounds of a lesson before they are needed, so a tap is answered at once.
+const ready = new Map();
+const fetchSound = async (url) => { if (ready.has(url)) return; ready.set(url, url); try { const r = await fetch(url); if (r.ok) ready.set(url, URL.createObjectURL(await r.blob())); } catch { /* it loads when it is played */ } };
+export function prepare(ids, lines = []) {
+  const files = lines.flatMap((t) => { const p = known.get(t); return !p ? [] : have.has(p.file) ? [p.file] : (p.parts || []).map(clipName); }).filter((f) => have.has(f));
+  [...ids.filter((id) => letters.has(id)).map((id) => `audio/letters/${id}.mp3`), ...files.map((f) => `audio/voice/${f}.mp3`)].forEach(fetchSound);
+}
+const load = (url) => { const a = new Audio(ready.get(url) || url); a.preload = 'auto'; return a; };
 function playFile(clip) {
   return new Promise((done) => {
     const a = typeof clip === 'string' ? load(clip) : clip; current = a;
@@ -41,8 +48,8 @@ export async function say(text) {
   if (have.has(f)) await playFile(`audio/voice/${f}.mp3`);
   else if (parts?.every((x) => have.has(x))) {
     // load all the parts first, so there is no hole in the middle of the sentence
-    const urls = parts.map((x) => `audio/voice/${x}.mp3`), ready = urls.map(load);
-    for (const a of ready) { await playFile(a); if (mine !== token) return false; }
+    const clips = parts.map((x) => load(`audio/voice/${x}.mp3`));
+    for (const a of clips) { await playFile(a); if (mine !== token) return false; }
   }
   else if (soVoice) await new Promise((r) => { const u = new SpeechSynthesisUtterance(text); u.voice = soVoice; u.lang = soVoice.lang; u.rate = store.s.set.slow ? 0.6 : 0.75; const g = setTimeout(r, 7000); u.onend = u.onerror = () => { clearTimeout(g); r(); }; speechSynthesis.speak(u); });
   else await wait(window.__fast ? 5 : 1000 + text.length * 60);

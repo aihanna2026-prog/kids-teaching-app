@@ -22,7 +22,7 @@ All words, stories and sentences are in `js/content.js`. After a change:
 | File | What it does |
 |---|---|
 | `js/content.js` | every word, story and sentence |
-| `js/letters.js` | the letter lessons: learn, trace, find |
+| `js/letters.js` | the letter lessons: learn, then find |
 | `js/story.js`, `js/games.js`, `js/test.js` | Sheeko, the nine Ciyaar games, the test |
 | `js/tale.js` | the sample moving story (Animals, lesson 1) |
 | `js/app.js` | map, screens, parent page |
