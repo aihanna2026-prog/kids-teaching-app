@@ -12,7 +12,7 @@ const out = path.join(path.dirname(fileURLToPath(import.meta.url)), '../audio/le
 const run = (a) => { const r = spawnSync('ffmpeg', ['-hide_banner', ...a], { encoding: 'utf8' }); if (r.error) throw r.error; return r.stderr; };
 let parts = null;
 // try a few loudness limits until exactly 26 sounds are found
-for (const db of [-38, -35, -32, -30, -28, -26, -42]) for (const gap of [0.6, 0.45, 0.8, 0.35]) {
+for (const db of [-38, -35, -32, -30, -28, -26, -42]) for (const gap of [0.35, 0.45, 0.6, 0.8]) {
   if (parts) break;
   const log = run(['-i', src, '-af', `highpass=f=80,silencedetect=noise=${db}dB:d=${gap}`, '-f', 'null', '-']);
   const [, h, m, s] = /Duration: (\d+):(\d+):([\d.]+)/.exec(log), total = +h * 3600 + +m * 60 + +s;
@@ -21,5 +21,11 @@ for (const db of [-38, -35, -32, -30, -28, -26, -42]) for (const gap of [0.6, 0.
   if (seg.length === LETTERS.length) parts = seg;
 }
 if (!parts) { console.error(`Could not find exactly ${LETTERS.length} sounds. Check for coughs, repeats or missing pauses.`); process.exit(1); }
-parts.forEach(([a, b], i) => run(['-y', '-ss', String(Math.max(0, a - 0.08)), '-t', String(b - a + 0.23), '-i', src, '-af', 'highpass=f=80,loudnorm=I=-17:TP=-2,afade=t=in:d=0.02', '-ac', '1', '-ar', '44100', '-b:a', '80k', path.join(out, `${LETTERS[i].letter}.mp3`)]));
+// Same loudness for every letter, a little room around it so soft sounds like S and H are not cut, and never louder than -2 dB.
+const LOUD = -17, PEAK = -2;
+parts.forEach(([a, b], i) => {
+  const cut = ['-ss', String(Math.max(0, a - 0.05)), '-t', String(b - a + 0.17), '-i', src], v = run([...cut, '-af', 'aformat=channel_layouts=stereo,pan=mono|c0=0.5*c0+0.5*c1,highpass=f=70,volumedetect', '-f', 'null', '-']);
+  const [mean, max] = ['mean', 'max'].map((k) => +new RegExp(`${k}_volume: (-?[\\d.]+)`).exec(v)[1]), gain = Math.min(LOUD - mean, PEAK - max);
+  run(['-y', ...cut, '-af', `aformat=channel_layouts=stereo,pan=mono|c0=0.5*c0+0.5*c1,highpass=f=70,volume=${gain.toFixed(1)}dB,afade=t=in:d=0.015,afade=t=out:st=${(b - a + 0.11).toFixed(3)}:d=0.06,adelay=60:all=1,apad=pad_dur=0.1`, '-ac', '1', '-ar', '44100', '-b:a', '96k', path.join(out, `${LETTERS[i].letter}.mp3`)]);
+});
 console.log(parts.map(([a, b], i) => `${LETTERS[i].up} ${a.toFixed(1)}-${b.toFixed(1)}s`).join('  ')); await writeManifest();
