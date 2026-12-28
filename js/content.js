@@ -44,17 +44,13 @@ export const LETTERS = [
 const kani = (w) => ({ m: 'Kani', f: 'Tani', p: 'Kuwani' })[w.g] + ' waa';
 
 // lesson = { words:[5], intro, lines:[5], end }
-const lesson = (words, intro, lines, end) => ({ words, intro, lines, end });
+const lesson = (words, intro, lines, end, tale) => ({ words, intro, lines, end, tale });
 
 export const UNITS = [
   {
-    id: 'letters', so: 'Xarfaha', en: 'Letters', place: 'Lamadegaanka', game: 'trace', how: 'Qor xarafka!',
-    lessons: [[0, 5], [5, 10], [10, 15], [15, 20], [20, 26]].map(([a, b], i) => lesson(
-      LETTERS.slice(a, b),
-      ['Dabayshu xarfihii bay qaadday.', 'Nirig xarfaha buu raadinayaa.', 'Ciidda hoosteeda fiiri!', 'Xarfo badan baa haray.', 'Waa xarfihii ugu dambeeyay!'][i],
-      LETTERS.slice(a, b).map(() => 'Raadi xarafka!'),
-      ['Waa sax!', 'Shaqo fiican!', 'Aad baad u fiican tahay!', 'Nirig wuu farxay!', 'Xarfihii oo dhan baan helnay!'][i],
-    )),
+    id: 'letters', so: 'Xarfaha', en: 'Letters', place: 'Lamadegaanka', letters: true,
+    lessons: [[0, 5], [5, 10], [10, 15], [15, 20], [20, 26]].map(([a, b], i) => lesson(LETTERS.slice(a, b), null, [],
+      ['Waa sax!', 'Shaqo fiican!', 'Aad baad u fiican tahay!', 'Nirig wuu farxay!', 'Xarfihii oo dhan baan barannay!'][i])),
     frame: null,
   },
   {
@@ -63,7 +59,7 @@ export const UNITS = [
     lessons: [
       lesson([W('geel', 'geel', 'camel'), W('sac', 'sac', 'cow'), W('ri', 'ri', 'goat', 'f'), W('dameer', 'dameer', 'donkey'), W('faras', 'faras', 'horse')],
         'Nirig hooyadiis buu raadinayaa.',
-        ['Nirig wuxuu arkay geel.', 'Sac baa yimid.', 'Ri baa timid.', 'Dameer baa qayliyay.', 'Faras baa orday.'], 'Hooyo halkan ma joogto.'),
+        ['Nirig wuxuu arkay geel.', 'Sac baa yimid.', 'Ri baa timid.', 'Dameer baa qayliyay.', 'Faras baa orday.'], 'Hooyo halkan ma joogto.', true),
       lesson([W('libaax', 'libaax', 'lion'), W('shabeel', 'shabeel', 'leopard'), W('maroodi', 'maroodi', 'elephant'), W('geri', 'geri', 'giraffe'), W('daanyeer', 'daanyeer', 'monkey')],
         'Nirig wuxuu tegay duurka.',
         ['Libaax baa hurda.', 'Shabeel baa geed fuulay.', 'Maroodi baa biyo cabbay.', 'Geri baa caleen cunay.', 'Daanyeer baa booday.'], 'Duurku wuu qurux badan yahay!'),
@@ -238,6 +234,19 @@ export const SAY = {
   streak: 'Tilmaan bilaash ah baad heshay!',
   welcome: 'Soo dhowow!',
   mix: 'Aan soo celinno!',
+  trace: 'Qor xarafka!',
+  find: 'Raadi xarafka!',
+  unlock: 'Sheekooyinka iyo ciyaaraha waa la furay!',
+};
+// The sample story: Nirig looks for his mother
+export const TALE = {
+  sleep: 'Nirig wuu hurdaa.', wake: 'Taabo Nirig!', where: 'Hooyo? Hooyo, xaggee joogtaa?', follow: 'Raadka raac!', mum: 'Hooyo?',
+  tail: 'Dabo baan arkaa!', cowNo: 'Muu! Hooyadaa ma ihi!', cowIs: 'Anigu waxaan ahay sac.', lick: 'Sac baa Nirig leefay!',
+  scarf: 'Yaa dharkayga cunaya?', pull: 'Soo jiid!', goatNo: 'Mee! Hooyadaa ma ihi!', goatIs: 'Anigu waxaan ahay ri.', goatHungry: 'Waan gaajaysnaa!',
+  ears: 'Dhego dhaadheer baan arkaa!', donkeyLoud: 'Hii-hoo! Hii-hoo!', donkeyNo: 'Hooyadaa ma ihi!', donkeyIs: 'Anigu waxaan ahay dameer.',
+  rock: 'Dhagax weyn baa jidka yaal.', call: 'Saaxiibbada u yeer!', callCow: 'Sac, kaalay!', callGoat: 'Ri, kaalay!', callDonkey: 'Dameer, kaalay!', push: 'Riix! Riix!',
+  horseWho: 'Yaa i toosiyay?', horseNo: 'Hooyadaa ma ihi!', horseIs: 'Anigu waxaan ahay faras.', ride: 'I fuul!', run: 'Orod, faras, orod!',
+  climb: 'Nirig wuxuu fuulay buur.', moved: 'Buurtu way dhaqaaqday!', notHill: 'Buur ma aha! Waa geel!', mumYes: 'Hooyo!', breakfast: 'Quraac baan kuu keenay!', love: 'Waan ku jeclahay, hooyo!',
 };
 export const PRAISE = ['Waa sax!', 'Aad baad u fiican tahay!', 'Shaqo fiican!', 'Hagaag!'];
 
@@ -262,14 +271,14 @@ export function allPhrases() {
   ALL_WORDS.forEach((w) => { if (!w.isLetter) add(wordLine(w), 'word'); });
   Object.values(SAY).forEach((t) => add(t, 'line'));
   PRAISE.forEach((t) => add(t, 'line'));
+  Object.values(TALE).forEach((t) => add(t, 'story'));
   UNITS.forEach((u) => {
     add(cap(u.so), 'word');
     add(u.how, 'line');
     u.lessons.forEach((l) => {
-      add(l.intro, 'story'); add(l.end, 'story');
-      l.lines.forEach((t) => add(t, 'story'));
-      if (u.id === 'letters') return;
-      add(eitherLine(l.words[0], l.words[1]), 'story');
+      add(l.end, 'story');
+      if (u.letters) return;
+      if (!l.tale) { add(l.intro, 'story'); l.lines.forEach((t) => add(t, 'story')); add(eitherLine(l.words[0], l.words[1]), 'story'); }
       l.words.forEach((w, i) => {
         add(sentence(u, w), 'sentence');
         if (u.id === 'family') add(u.ask(w, GIFTS[i][1]), 'line'); else add(u.ask(w), 'line');

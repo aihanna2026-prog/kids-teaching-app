@@ -38,7 +38,7 @@ export async function say(text) {
   const f = known.get(text) || clipName(text);
   if (have.has(f)) await playFile(`audio/voice/${f}.mp3`);
   else if (soVoice) await new Promise((r) => { const u = new SpeechSynthesisUtterance(text); u.voice = soVoice; u.lang = soVoice.lang; u.rate = store.s.set.slow ? 0.6 : 0.75; const g = setTimeout(r, 7000); u.onend = u.onerror = () => { clearTimeout(g); r(); }; speechSynthesis.speak(u); });
-  else await wait(window.__fast ? 5 : 450 + text.length * 42);
+  else await wait(window.__fast ? 5 : 1000 + text.length * 60);
   return mine === token;
 }
 export async function sayLetter(id) {

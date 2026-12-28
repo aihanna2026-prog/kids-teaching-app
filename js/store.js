@@ -11,7 +11,7 @@ const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); retu
 export const store = {
   get s() { return s; },
   lesson: (u, l) => s.lessons[`${u}-${l}`] || {},
-  lessonDone: (u, l) => { const x = s.lessons[`${u}-${l}`]; return !!(x && (x.story || x.play)); },
+  lessonDone: (u, l) => { const x = s.lessons[`${u}-${l}`]; return !!(x && (x.story || x.play || x.learn)); },
   testStars: (u) => s.tests[u] || 0,
   unitOpen: (i) => s.set.unlock || i === 0 || !!s.tests[UNITS[i - 1].id],
   // what comes next inside a unit: 0..n-1 is a lesson, n is the test
@@ -32,6 +32,6 @@ export const store = {
   saw(id, ok) { s.seen[id] = (s.seen[id] || 0) + 1; if (!ok) s.miss[id] = (s.miss[id] || 0) + 1; save(); },
   setting(k, v) { s.set[k] = v; save(); },
   reset() { const keep = s.set; s = fresh(); s.set = { ...keep, unlock: false }; save(); },
-  stars: () => Object.values(s.lessons).reduce((a, x) => a + (x.story || 0) + (x.play || 0), 0) + Object.values(s.tests).reduce((a, b) => a + b, 0),
+  stars: () => Object.values(s.lessons).reduce((a, x) => a + (x.story || 0) + (x.play || 0) + (x.learn || 0), 0) + Object.values(s.tests).reduce((a, b) => a + b, 0),
   knownWords: () => UNITS.flatMap((u) => u.lessons.flatMap((l, i) => (store.lessonDone(u.id, i) ? l.words : []))),
 };

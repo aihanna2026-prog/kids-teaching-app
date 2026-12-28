@@ -21,6 +21,7 @@ export class Stage {
   async say(text, mark) { this.check(); this.caption(text, mark); await this.speak(() => say(text)); }
   // If the child answers while Nirig is still asking, the rest of the question is dropped.
   async speak(fn) { const t = this.turn; this.talk(true); await fn(); if (t === this.turn) this.talk(false); this.check(); if (t !== this.turn) throw new Gone(); }
+  async speakLine(text) { this.check(); await this.speak(() => say(text)); }
   async letter(l) { this.check(); await this.speak(() => sayLetter(l.letter)); }
   async name(w) { this.check(); if (w.isLetter) return this.letter(w); await this.speak(() => say(wordLine(w))); }
   caption(text, mark) {
@@ -73,6 +74,15 @@ export class Stage {
     const an = node.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx * 0.5}px,${dy * 0.5 - 60}px) scale(${(1 + scale) / 2 + 0.1})`, offset: 0.5 }, { transform: `translate(${dx}px,${dy}px) scale(${scale})` }], { duration: window.__fast ? 10 : ms, easing: 'cubic-bezier(.4,.1,.3,1)', fill: 'forwards' });
     await an.finished; if (hide) node.style.visibility = 'hidden'; this.check();
   }
+}
+// A hand that shows where to tap, when nothing has happened for a moment.
+export const HAND = '<path d="M-6 4 C-14 -8 4 -18 11 -6 L30 26 C36 18 48 22 50 30 C58 25 68 30 70 38 C80 36 88 44 90 54 L96 82 C98 98 84 112 66 112 L52 112 C42 112 34 106 28 98 L4 70 C-4 58 10 48 20 56 L26 62Z" fill="#fff" stroke="#1F3F4A" stroke-width="5" stroke-linejoin="round"/>';
+export function handOn(st, node, wait = 1500) {
+  let h = null; const t = setTimeout(() => {
+    if (!st.alive || !node.isConnected) return; const r = node.getBoundingClientRect();
+    h = el(`<div class="hand"><svg viewBox="-16 -20 124 142">${HAND}</svg></div>`); h.style.left = `${r.left + r.width / 2}px`; h.style.top = `${r.top + r.height * 0.55}px`; st.root.append(h);
+  }, window.__fast ? 1 : wait);
+  const off = () => { clearTimeout(t); h?.remove(); }; st.cleanups.push(off); node.addEventListener('pointerdown', off, { once: true }); return off;
 }
 export const stars = (m) => (m <= 2 ? 3 : m <= 6 ? 2 : 1);
 

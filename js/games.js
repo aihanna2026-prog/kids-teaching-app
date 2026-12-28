@@ -1,60 +1,13 @@
-// Ciyaar: ten different games, one for every place on the journey.
+// Ciyaar: a different game for every place after Letters.
 import { el, shuffle, others, $, $$, draggable, Gone } from './lib.js';
 import { pic, datePic } from './art.js';
 import { fx } from './audio.js';
-import { STROKES } from './strokes.js';
 import { SPOTS, VIEW, bodyFig } from './bodyfig.js';
 import { ALL_WORDS, GIFTS, ORDER_PAIRS, cap, mixLine, orderLine, sentence, wordLine } from './content.js';
 
 const go = (p) => p.catch((e) => { if (!(e instanceof Gone)) console.error(e); });
 const steps = (st, total) => { let n = 0; return () => st.progress(++n / total); };
 const once = (st, node) => new Promise((res, rej) => { st.cleanups.push(() => rej(new Gone())); node.onclick = () => { node.onclick = null; res(); }; });
-
-// ---- 1. Letters: trace the letter in the sand ----------------------------------
-async function trace(st, u, l, box) {
-  const ws = l.words, tick = steps(st, ws.length + 3);
-  await st.say(l.intro);
-  for (const w of ws) {
-    const chars = [...w.up], two = chars.length > 1, W = two ? 210 : 120;
-    box.innerHTML = `<div class="sand ${two ? 'wide' : ''}"><svg viewBox="-10 -10 ${W} 120"><g class="grooves"></g><g class="ink"></g><g class="dots"></g><circle class="lead" r="6.500"/></svg><div class="reveal">${pic(w.word.id)}<em>${w.word.so}</em></div></div>`;
-    const svg = $('svg', box), ns = 'http://www.w3.org/2000/svg';
-    const paths = chars.flatMap((c, i) => STROKES[c].map((d) => ({ d, dx: i * 100 * (two ? .96 : 1) })));
-    const mk = (g, d, dx) => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('transform', `translate(${dx})`); $(g, svg).append(p); return p; };
-    paths.forEach((p) => mk('.grooves', p.d, p.dx));
-    const lead = $('.lead', svg);
-    const ask = async () => { await st.say(u.how); await st.letter(w); };
-    go(st.ask(ask));
-    for (const p of paths) {
-      const ink = mk('.ink', p.d, p.dx), len = ink.getTotalLength();
-      ink.style.strokeDasharray = `0 ${len + 5}`;
-      let at = 0; const pt = (k) => { const q = ink.getPointAtLength(k); return [q.x + p.dx, q.y]; };
-      const place = () => { const [x, y] = pt(at); lead.setAttribute('cx', x); lead.setAttribute('cy', y); };
-      const dots = $('.dots', svg); dots.innerHTML = '';
-      for (let k = 14; k < len; k += 13) { const [x, y] = pt(k); dots.innerHTML += `<circle cx="${x}" cy="${y}" r="1.700"/>`; }
-      place();
-      await new Promise((res, rej) => {
-        st.cleanups.push(() => rej(new Gone())); let down = false;
-        const pos = (e) => { const m = svg.getScreenCTM().inverse(); return [e.clientX * m.a + m.e, e.clientY * m.d + m.f]; };
-        const move = (e) => {
-          if (!down) return; st.arm(); const [x, y] = pos(e); let best = at;
-          for (let k = at; k <= Math.min(len, at + 24); k += 1.5) { const [a, b] = pt(k); if (Math.hypot(a - x, b - y) < 13) best = k; }
-          if (best > at) { at = best; ink.style.strokeDasharray = `${at} ${len + 5}`; place(); if (Math.random() < .25) fx.splash(); }
-          if (at > len - 5) { svg.onpointerdown = svg.onpointermove = null; ink.style.strokeDasharray = 'none'; fx.pop(); res(); }
-        };
-        svg.onpointerdown = (e) => { down = true; svg.setPointerCapture?.(e.pointerId); move(e); }; svg.onpointermove = move; svg.onpointerup = svg.onpointercancel = () => { down = false; };
-      });
-    }
-    st.settle(); lead.remove(); $('.dots', svg).innerHTML = ''; $('.sand', box).classList.add('done'); st.cheer(); fx.good();
-    st.caption(`${w.up}  ${w.word.so}`, w.up); await st.letter(w); await st.say(wordLine(w.word), w.word.so); await st.sleep(500); tick();
-  }
-  for (const w of shuffle(ws).slice(0, 3)) {
-    box.innerHTML = '<div class="row stones"></div>';
-    const items = shuffle([w, ...others(ws, w, 2)]).map((x) => ({ w: x, node: el(`<button class="stone"><b>${x.up}</b></button>`) }));
-    $('.row', box).append(...items.map((x) => x.node));
-    const ask = async () => { await st.say(l.lines[0]); await st.letter(w); };
-    go(st.ask(ask)); const { item } = await st.find(items, { w }, { askAgain: ask }); item.node.classList.add('found'); await st.praise(); tick();
-  }
-}
 
 // ---- 2. Animals: hide and seek --------------------------------------------------
 const BUSH = '<svg viewBox="0 0 120 80"><path d="M6 78 C-4 50 18 38 28 44 C30 16 62 10 70 32 C88 16 114 34 106 54 C118 60 118 72 114 78Z" fill="#7FB98A"/><path d="M20 78 C16 62 32 54 42 62 C50 46 74 50 76 64 C90 58 100 68 98 78Z" fill="#69A777"/></svg>';
@@ -295,5 +248,5 @@ async function world(st, u, l, box) {
   }
 }
 
-export const GAMES = { trace, seek, weave, doors, market, count, wash, torch, line, world };
+export const GAMES = { seek, weave, doors, market, count, wash, torch, line, world };
 export async function play(st, unit, lesson, box) { box.className = `box g-${unit.game}`; await GAMES[unit.game](st, unit, lesson, box); st.confetti(); await st.say(lesson.end); await st.sleep(400); }

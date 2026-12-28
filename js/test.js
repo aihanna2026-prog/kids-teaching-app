@@ -1,5 +1,5 @@
 // The sentence test: look at the picture, hear the words, put the right one in the gap.
-import { el, shuffle, others, $, draggable, Gone } from './lib.js';
+import { el, shuffle, others, $, draggable, HAND, Gone } from './lib.js';
 import { pic, icon } from './art.js';
 import { LETTERS, SAY, UNITS, sentence, wordLine } from './content.js';
 import { fx } from './audio.js';
@@ -25,6 +25,11 @@ export async function test(st, words, box) {
     st.ask(isL ? ask : (first ? quiet : async () => { st.caption('?'); })).catch(() => {});
     st.repeat = isL ? ask : quiet;
     hint.disabled = store.s.hints < 1;
+    if (n === 0) { // show the move once: from the words up to the gap
+      const a = tiles.getBoundingClientRect(), b = slot.getBoundingClientRect(), h = el(`<div class="hand carry"><svg viewBox="-16 -20 124 142">${HAND}</svg></div>`);
+      h.style.cssText = `left:${a.left + a.width / 2}px;top:${a.top + 30}px;--tx:${b.left + b.width / 2 - a.left - a.width / 2}px;--ty:${b.top - a.top - 10}px`; st.root.append(h);
+      const off = () => h.remove(); st.cleanups.push(off); q.addEventListener('pointerdown', off, { once: true });
+    }
     await new Promise((res, rej) => {
       st.cleanups.push(() => rej(new Gone())); let sel = null, locked = false;
       st.glow = () => { if (sel) slot.classList.add('ready'); };
