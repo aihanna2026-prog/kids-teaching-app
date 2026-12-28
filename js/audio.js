@@ -39,6 +39,9 @@ function playFile(clip) {
     a.play().catch(end);
   });
 }
+// Can the child really hear this? If not, a question must also show its answer in writing.
+export const canHear = (text) => { const p = known.get(text); return have.has(p?.file) || !!p?.parts?.every((x) => have.has(clipName(x))) || !!soVoice; };
+export const canHearLetter = (id) => letters.has(id);
 // Says one line. Resolves when it has finished, also when there is no sound,
 // so the child always has time to look at the picture.
 export async function say(text) {

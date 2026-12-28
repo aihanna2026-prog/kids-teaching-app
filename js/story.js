@@ -55,7 +55,7 @@ export async function story(st, unit, lesson, box) {
   choices.replaceChildren(); cast.classList.add('recall');
   for (const w of shuffle(ws).slice(0, 3)) {
     const items = ws.map((x) => ({ w: x, node: cast.querySelector(`[data-id="${x.id}"]`) }));
-    const ask = async () => { st.caption(wordLine(w)); await st.name(w); };
+    const ask = () => st.which(w);
     st.ask(ask).catch(() => {});
     const { item } = await st.find(items, { w }, { askAgain: ask });
     item.node.classList.add('found'); await st.praise(); item.node.classList.remove('found'); step();

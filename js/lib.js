@@ -1,4 +1,4 @@
-import { say, sayLetter, fx, hush } from './audio.js';
+import { say, sayLetter, canHear, fx, hush } from './audio.js';
 import { camel } from './camel.js';
 import { store } from './store.js';
 import { PRAISE, wordLine, SAY } from './content.js';
@@ -19,6 +19,10 @@ export class Stage {
   async sleep(ms) { await new Promise((r) => setTimeout(r, window.__fast ? Math.min(ms, 15) : ms)); this.check(); }
   // caption: show the words while they are spoken
   async say(text, mark) { this.check(); this.caption(text, mark); await this.speak(() => say(text)); }
+  // A listening question: what the child has to find is heard, not written, or the text gives it away.
+  // Without sound the text stays, because nobody could answer otherwise.
+  async question(text, mark, shown = text.replace(new RegExp(mark, 'i'), '…').replace('…!', '…')) { this.check(); if (canHear(text)) this.caption(shown); else this.caption(text, mark); await this.speak(() => say(text)); }
+  async which(w) { this.check(); this.caption(canHear(wordLine(w)) ? '?' : wordLine(w)); await this.name(w); }
   // If the child answers while Nirig is still asking, the rest of the question is dropped.
   async speak(fn) { const t = this.turn; this.talk(true); await fn(); if (t === this.turn) this.talk(false); this.check(); if (t !== this.turn) throw new Gone(); }
   async speakLine(text) { this.check(); await this.speak(() => say(text)); }

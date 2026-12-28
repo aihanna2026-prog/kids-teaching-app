@@ -24,7 +24,7 @@ async function seek(st, u, l, box) {
       area.className = `hides n${opts.length}`;
       const items = opts.map((x, i) => ({ w: x, node: el(`<button class="hide" style="--d:${i * .35}s"><span class="who">${pic(x.id)}</span><span class="front">${i % 2 ? HILLROCK : BUSH}</span></button>`) }));
       area.replaceChildren(...items.map((x) => x.node));
-      const ask = () => st.say(u.ask(w), w.so); go(st.ask(ask));
+      const ask = () => st.question(u.ask(w), w.so); go(st.ask(ask));
       const peek = async (x) => { x.node.classList.add('peek'); setTimeout(() => x.node.classList.remove('peek'), 1500); };
       const { item } = await st.find(items, { w }, { askAgain: ask, onWrong: peek });
       item.node.classList.add('out'); st.cheer(); fx.good(); await st.say(sentence(u, w), w.so);
@@ -44,7 +44,7 @@ async function weave(st, u, l, box) {
   const mixIt = async (w) => {
     const [a, b] = w.mix.map((id) => ALL_WORDS.get(id));
     pots.innerHTML = ''; const bowl = el('<div class="bowl"><i></i></div>'); const na = potNode(a), nb = potNode(b); pots.append(na, bowl, nb);
-    st.ask(() => st.say(mixLine(a, b), a.so)).catch(() => {});
+    st.ask(() => st.question(mixLine(a, b), a.so, '… iyo …')).catch(() => {});
     let first = null;
     await Promise.all([[na, a], [nb, b]].map(async ([n, x]) => { n.classList.add('glow'); await once(st, n); n.classList.remove('glow'); fx.pop(); await st.fly(n, bowl, { scale: .3 }); const i = $('i', bowl); if (!first) { first = x; i.style.background = x.color; i.classList.add('half'); } }));
     const i = $('i', bowl); i.className = 'full'; i.style.background = w.color; st.settle(); fx.good(); await st.sleep(300); await st.say(sentence(u, w), w.so); tick(); await st.sleep(300);
@@ -53,7 +53,7 @@ async function weave(st, u, l, box) {
     if (!round && w.mix) await mixIt(w);
     const items = shuffle([w, ...others(ws, w, round ? 3 : 1)]).map((x) => ({ w: x, node: potNode(x) }));
     pots.replaceChildren(...items.map((x) => x.node));
-    const ask = () => st.say(u.ask(w), w.so); go(st.ask(ask));
+    const ask = () => st.question(u.ask(w), w.so); go(st.ask(ask));
     items.forEach((x) => draggable(x.node, { zone: () => [rug], onDrop: () => x.node.click() }));
     const { item } = await st.find(items, { w }, { askAgain: ask });
     const band = el(`<div class="band ${w.color ? '' : 'motifs'}" style="${w.color ? `background-color:${w.color}` : ''}">${w.color ? '' : pic(w.id).repeat(7)}</div>`);
@@ -82,7 +82,7 @@ async function doors(st, u, l, box) {
   for (const w of shuffle(l.words)) {
     const [gid, gso] = GIFTS[l.words.indexOf(w)];
     const gift = el(`<button class="gift">${pic(gid)}</button>`); tray.replaceChildren(gift);
-    const ask = () => st.say(u.ask(w, gso), w.def); go(st.ask(ask));
+    const ask = () => st.question(u.ask(w, gso), w.def); go(st.ask(ask));
     draggable(gift, { zone: () => items.map((x) => x.node), onDrop: (z) => z.click() });
     gift.onclick = () => { fx.tap(); go(ask()); };
     const { item } = await st.find(items, { w }, { askAgain: ask });
@@ -103,7 +103,7 @@ async function market(st, u, l, box) {
     client.innerHTML = `<div class="person in">${pic(who)}</div><div class="order">${wants.map((w) => `<span class="want" data-id="${w.id}"></span>`).join('')}</div>`;
     await st.sleep(500); let left = [...wants];
     while (left.length) {
-      const head = left[0]; const ask = () => st.say(line, head.so); go(st.ask(ask));
+      const head = left[0]; const ask = () => st.question(line, head.so, `${u.frame()} …`); go(st.ask(ask));
       // with two things on the list, either may come first
       const w = await new Promise((res, rej) => {
         st.cleanups.push(() => rej(new Gone())); let miss = 0, busy = false; st.glow = () => items.find((x) => x.w === left[0]).node.classList.add('glow');
@@ -145,7 +145,7 @@ async function count(st, u, l, box) {
   }
   for (const w of shuffle(ws).slice(0, 3)) {
     box.innerHTML = '<div class="row"></div>'; const items = shuffle([w, ...others(ws, w, 2)]).map((x) => ({ w: x, node: el(`<button class="card">${pic(x.id)}</button>`) }));
-    $('.row', box).append(...items.map((x) => x.node)); const ask = async () => { st.caption('?'); await st.name(w); }; go(st.ask(ask));
+    $('.row', box).append(...items.map((x) => x.node)); const ask = () => st.which(w); go(st.ask(ask));
     const { item } = await st.find(items, { w }, { askAgain: ask }); item.node.classList.add('found'); await st.praise(); tick();
   }
 }
@@ -162,7 +162,7 @@ async function wash(st, u, l, box) {
   const bubble = (x, y) => { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', x + (Math.random() - .5) * 46); c.setAttribute('cy', y + (Math.random() - .5) * 46); c.setAttribute('r', 5 + Math.random() * 11); foam.append(c); setTimeout(() => c.remove(), 1300); };
   await st.say(u.how);
   for (const w of ws) {
-    const ask = () => st.say(u.ask(w), w.def); const m = $(`.mud[data-id="${w.id}"]`, svg);
+    const ask = () => st.question(u.ask(w), w.def); const m = $(`.mud[data-id="${w.id}"]`, svg);
     st.glow = () => m.classList.add('glowmud'); go(st.ask(ask));
     await new Promise((res, rej) => {
       st.cleanups.push(() => rej(new Gone())); let down = false, clean = 0, miss = 0, busy = false;
@@ -175,7 +175,7 @@ async function wash(st, u, l, box) {
     st.settle(); fx.good(); st.cheer(); await st.say(sentence(u, w), w.so); tick(); await st.sleep(200);
   }
   for (const w of shuffle(ws)) {
-    const tg = $('.targets', svg); tg.innerHTML = ''; const ask = async () => { st.caption(wordLine(w)); await st.name(w); };
+    const tg = $('.targets', svg); tg.innerHTML = ''; const ask = () => st.which(w);
     const items = [...ws].sort((a, b) => SPOTS[b.id][2] - SPOTS[a.id][2]).map((x) => { const [a, b, r] = SPOTS[x.id]; const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', a); c.setAttribute('cy', b); c.setAttribute('r', Math.max(r, 24)); c.setAttribute('class', 'target'); tg.append(c); return { w: x, node: c }; });
     items.forEach((x) => { Object.defineProperty(x.node, 'offsetWidth', { value: 0, configurable: true }); });
     go(st.ask(ask)); const { item } = await st.find(items, { w }, { askAgain: ask }); item.node.classList.add('hit'); await st.praise(); tick();
@@ -197,7 +197,7 @@ async function torch(st, u, l, box) {
     const ps = shuffle(spots); const items = ws.map((w, i) => ({ w, node: el(`<button class="thing" style="left:${ps[i][0]}%;top:${ps[i][1]}%">${pic(w.id)}</button>`) }));
     things.replaceChildren(...items.map((x) => x.node));
     for (const w of round ? shuffle(ws) : ws) {
-      const ask = () => st.say(u.ask(w), w.so); go(st.ask(ask));
+      const ask = () => st.question(u.ask(w), w.so); go(st.ask(ask));
       const { item } = await st.find(items, { w }, { askAgain: ask }); item.node.classList.add('lit'); fx.good(); st.cheer(); await st.say(sentence(u, w), w.so); tick();
     }
     room.classList.add('on'); await st.sleep(900); if (!round) room.classList.remove('on');
@@ -215,7 +215,7 @@ async function line(st, u, l, box) {
     for (const w of round ? shuffle(ws) : ws) {
       const items = shuffle([w, ...others(ws, w, round ? 3 : 2)]).map((x, i) => ({ w: x, node: el(`<button class="peg" style="--i:${i};animation-delay:${-i * .8}s"><i></i>${pic(x.id)}</button>`) }));
       pegs.replaceChildren(...items.map((x) => x.node)); pegs.classList.remove('blow'); void pegs.offsetWidth; pegs.classList.add('blow');
-      const ask = () => st.say(u.ask(w), w.so); go(st.ask(ask));
+      const ask = () => st.question(u.ask(w), w.so); go(st.ask(ask));
       items.forEach((x) => draggable(x.node, { zone: () => [$('.case', box)], onDrop: () => x.node.click() }));
       const { item } = await st.find(items, { w }, { askAgain: ask });
       const s = el(`<span>${pic(w.id)}</span>`); s.style.visibility = 'hidden'; inside.append(s); await st.fly(item.node, s, { scale: .5 }); s.style.visibility = ''; fx.good(); st.cheer(); await st.say(sentence(u, w), w.so); tick();
@@ -239,7 +239,7 @@ async function world(st, u, l, box) {
   for (let round = 0; round < 2; round++) for (const w of round ? shuffle(ws) : ws) {
     const items = shuffle([w, ...others(ws, w, round ? 3 : 1)]).map((x, i) => ({ w: x, node: el(`<button class="orb" style="animation-delay:${-i * .7}s">${pic(x.id)}</button>`) }));
     orbs.replaceChildren(...items.map((x) => x.node));
-    const ask = () => st.say(u.ask(w), w.so); go(st.ask(ask));
+    const ask = () => st.question(u.ask(w), w.so); go(st.ask(ask));
     items.forEach((x) => draggable(x.node, { zone: () => [globe], onDrop: () => x.node.click() }));
     const { item } = await st.find(items, { w }, { askAgain: ask });
     let m = $(`.made [data-id="${w.id}"]`, box); const [x, y, s] = PLACE[w.id];

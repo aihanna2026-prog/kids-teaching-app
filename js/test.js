@@ -2,7 +2,7 @@
 import { el, shuffle, others, $, draggable, HAND, Gone } from './lib.js';
 import { pic, icon } from './art.js';
 import { LETTERS, SAY, UNITS, sentence, wordLine } from './content.js';
-import { fx } from './audio.js';
+import { fx, canHear } from './audio.js';
 import { store } from './store.js';
 
 const unitOf = (w) => UNITS.find((u) => u.words.includes(w));
@@ -19,7 +19,11 @@ export async function test(st, words, box) {
     const slot = $('.gap', q), tiles = $('.tiles', q), hint = $('.hint', q);
     const items = opts.map((x) => ({ w: x, node: el(`<button class="tile ${isL ? 'lt' : ''}"><span class="ic">${icon('sound')}</span><span>${isL ? (w.word.so.slice(0, w.up.length) === w.word.so.slice(0, w.up.length).toLowerCase() ? x.low : x.up) : x.so}</span></button>`) }));
     tiles.append(...items.map((x) => x.node));
-    const ask = async () => { if (first) { await st.say(SAY.test); first = false; } else st.caption('?'); await st.name(isL ? w.word : w); };
+    const sent0 = $('.sent', q);
+    // the word if it has sound, or else the sound of the missing letter
+    const hear = () => (canHear(wordLine(w.word)) ? st.name(w.word) : st.letter(w));
+    if (isL) { const b = el(`<button class="again" aria-label="Ku celi">${icon('sound')}</button>`); const row = el('<div class="asked"></div>'); $('.sent', q).replaceWith(row); row.append(b, sent0); b.onclick = () => { if (slot.classList.contains('filled')) return; st.arm(); st.turn++; hear().catch(() => {}); }; }
+    const ask = async () => { if (first) { await st.say(SAY.test); first = false; } else st.caption('?'); await hear(); };
     // In the test the picture is the question, so only letters hear the word first.
     const quiet = async () => { await st.say(SAY.test); first = false; };
     st.ask(isL ? ask : (first ? quiet : async () => { st.caption('?'); })).catch(() => {});
