@@ -43,17 +43,18 @@ function map(greet) {
   $$('.place', app).forEach((b) => { b.onclick = () => { const i = +b.dataset.u; if (!store.unitOpen(i)) { fx.soft(); b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble'); return; } fx.tap(); unit(UNITS[i]); }; });
   if ($('#mix')) $('#mix').onclick = () => { fx.tap(); mix(); };
   if (!done && !store.lessonDone(UNITS[cur].id, 0)) handOn(st, $('.spot.now .place', app), 1800);
-  quiet((async () => { if (greet === true) await st.say(SAY.hello); await st.say(done ? UNITS[9].lessons[3].end : SAY.map); })());
+  quiet((async () => { if (greet === true) await st.say(SAY.hello); await st.say(done ? 'Hooyo, waan imid!' : SAY.map); })());
 }
 
 // ---------------------------------------------------------------- one place: Story or Play
 function unit(u, at) {
   const next = store.next(u), n = u.lessons.length; let cur = at ?? (next > n ? n : next); if (store.testStars(u.id) && at == null) cur = 0;
   const st = screen('unit', `${scene(u.id, { landmark: false })}<header class="top">${homeBtn}<span class="grow"></span></header>
-    <div class="stackup">${landmark(u.id)}<div class="sheet"><h2>${cap(u.so)}</h2>${store.s.set.english ? `<p class="en">${u.en}</p>` : ''}<nav class="steps">${u.lessons.map((_, i) => `<button data-l="${i}" class="${store.lessonDone(u.id, i) ? 'done' : ''}"><b>${i + 1}</b></button><i></i>`).join('')}<button data-l="${n}" class="exam ${store.testStars(u.id) ? 'done' : ''}">${STAR(true)}</button></nav><div class="ways"></div></div></div>`);
+    <div class="stackup">${landmark(u.id)}<div class="sheet"><h2>${cap(u.so)}</h2>${store.s.set.english ? `<p class="en">${u.en}</p>` : ''}<nav class="steps">${u.lessons.map((_, i) => `<button data-l="${i}" class="${store.lessonDone(u.id, i) ? 'done' : ''}"><b>${i + 1}</b></button><i></i>`).join('')}<button data-l="${n}" class="exam ${store.testStars(u.id) ? 'done' : ''}">${STAR(true)}</button></nav><p class="which"></p><div class="ways"></div></div></div>`);
   const ways = $('.ways', app);
   const draw = (talk) => {
     $$('.steps button', app).forEach((b, i) => { b.classList.toggle('sel', i === cur); b.disabled = !(store.s.set.unlock || i <= next || store.testStars(u.id)); });
+    $('.which', app).textContent = cur === n ? '' : `Casharka ${cur + 1}`;
     if (cur === n) {
       ways.innerHTML = `<button class="way exam"><span class="pict">${STAR(true)}${STAR(true)}${STAR(true)}</span><b>Imtixaan</b></button>`; $('.way', ways).onclick = () => { fx.tap(); exam(u); }; if (talk) quiet(st.say(SAY.test)); return;
     }
@@ -61,10 +62,10 @@ function unit(u, at) {
       ways.innerHTML = `<button class="way learnway"><span class="abc">${u.lessons[cur].words.map((w) => `<b>${w.up}</b>`).join('')}</span><b>${icon('play')}Baro</b><span class="got">${store.lessonDone(u.id, cur) ? three(store.lesson(u.id, cur).learn || 1) : ''}</span></button>`;
       $('.way', ways).onclick = () => { fx.tap(); lesson(u, cur, 'learn'); }; if (talk && at == null) quiet(st.say(cap(u.so))); return;
     }
-    const d = store.lesson(u.id, cur), w = u.lessons[cur].words[0];
-    ways.innerHTML = `<button class="way s"><span class="pict">${camel()}<i class="think">${pic(w.isLetter ? w.word.id : w.id)}</i></span><b>${icon('book')}Sheeko</b><span class="got">${d.story ? three(d.story) : ''}</span></button><button class="way p"><span class="pict gp-${u.game}">${landmark(u.id)}</span><b>${icon('play')}Ciyaar</b><span class="got">${d.play ? three(d.play) : ''}</span></button>`;
-    $('.s', ways).onclick = () => { fx.tap(); lesson(u, cur, 'story'); }; $('.p', ways).onclick = () => { fx.tap(); lesson(u, cur, 'play'); };
-    if (talk) quiet((async () => { if (at == null) await st.say(cap(u.so)); await st.say(SAY.pick); })());
+    const d = store.lesson(u.id, cur), w = u.lessons[cur].words[0], ready = u.lessons[cur].told;
+    ways.innerHTML = `<button class="way s ${ready ? '' : 'soon'}"><span class="pict">${camel()}<i class="think">${pic(w.isLetter ? w.word.id : w.id)}</i></span><b>${icon(ready ? 'book' : 'lock')}${ready ? 'Sheeko' : 'Dhowaan'}</b><span class="got">${d.story ? three(d.story) : ''}</span></button><button class="way p"><span class="pict gp-${u.game}">${landmark(u.id)}</span><b>${icon('play')}Ciyaar</b><span class="got">${d.play ? three(d.play) : ''}</span></button>`;
+    $('.s', ways).onclick = () => { if (!ready) { fx.soft(); quiet(st.say(SAY.soon)); return; } fx.tap(); lesson(u, cur, 'story'); }; $('.p', ways).onclick = () => { fx.tap(); lesson(u, cur, 'play'); };
+    if (talk) quiet((async () => { if (at == null) await st.say(cap(u.so)); if (ready) await st.say(SAY.pick); })());
   };
   $$('.steps button', app).forEach((b) => { b.onclick = () => { cur = +b.dataset.l; fx.tap(); draw(); }; }); draw(true);
 }

@@ -250,16 +250,25 @@ async function world(st, u, l, box) {
 
 export const GAMES = { seek, weave, doors, market, count, wash, torch, line, world };
 // First meet the five words: see it, hear it, tap it. Then the game uses only these words.
+// Meet the five words. Tap the big card to hear it again, tap a small one to go back to it, as often as you like.
 async function teach(st, u, l, box) {
-  const ws = l.words; box.className = 'box teach'; box.innerHTML = '<div class="meet"></div><div class="met"></div>';
-  const meet = $('.meet', box), met = $('.met', box);
-  for (const [i, w] of ws.entries()) {
-    const c = el(`<button class="meetcard"><span class="art">${pic(w.id)}</span><b>${w.so}</b><span class="ear2">${icon('sound')}</span></button>`); meet.replaceChildren(c);
-    go(st.ask(() => st.say(sentence(u, w), w.so))); const off = handOn(st, c, i ? 2600 : 1600);
-    await once(st, c); off(); st.settle(); fx.pop(); c.classList.add('hop'); await st.say(wordLine(w), w.so);
-    const m = el(`<span class="metone">${pic(w.id)}<em>${w.so}</em></span>`); m.style.visibility = 'hidden'; met.append(m); await st.fly($('.art', c), m, { scale: .3 }); m.style.visibility = ''; st.cheer(); st.progress((i + 1) / ws.length);
-  }
-  await st.sleep(700);
+  const ws = l.words; box.className = 'box teach'; box.innerHTML = `<div class="meet"><span></span><button class="next in" aria-label="Sii wad">${icon('play')}</button></div><div class="met"></div>`;
+  const next = $('.next', box), small = ws.map((w) => el(`<button class="metone unseen" aria-label="${w.so}">${pic(w.id)}<em>${w.so}</em></button>`)); $('.met', box).append(...small);
+  let far = -1, cur = 0, off = null;
+  // ask() drops whatever is still being said, so quick taps never pile up
+  const show = (i, back) => {
+    cur = i; far = Math.max(far, i); const w = ws[i];
+    const c = el(`<button class="meetcard"><span class="art">${pic(w.id)}</span><b>${w.so}</b><span class="ear2">${icon('sound')}</span></button>`); $('.meet', box).firstElementChild.replaceWith(c);
+    small.forEach((n, k) => { n.classList.toggle('unseen', k > far); n.classList.toggle('now', k === i); }); st.progress((far + 1) / ws.length);
+    const hear = () => { c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); go(st.ask(() => st.say(wordLine(w), w.so))); };
+    c.onclick = () => { fx.tap(); hear(); }; if (back) hear(); else go(st.ask(() => st.say(sentence(u, w), w.so)));
+    off?.(); off = handOn(st, next, 4200);
+  };
+  small.forEach((n, i) => { n.onclick = () => { if (i <= far) { fx.tap(); show(i, true); } }; });
+  show(0);
+  await new Promise((res, rej) => { st.cleanups.push(() => rej(new Gone())); next.onclick = () => { fx.pop(); if (far < ws.length - 1) show(far + 1); else if (cur < ws.length - 1 && cur < far) show(cur + 1, true); else res(); }; });
+  // a late tap on a card must not interrupt the game that starts now
+  off(); st.settle(); box.innerHTML = '';
 }
 export async function play(st, unit, lesson, box) {
   st.range = [0, 0.3]; await teach(st, unit, lesson, box);
