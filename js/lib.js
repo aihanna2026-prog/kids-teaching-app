@@ -42,7 +42,7 @@ export class Stage {
   arm() { clearTimeout(this.idleT); if (window.__fast) return; this.idleT = setTimeout(() => { if (this.alive && this.repeat) { this.glow?.(); this.repeat().catch(() => {}); this.arm(); } }, 14000); }
   async praise(text) { fx.good(); this.cheer(); await this.say(text || pick(PRAISE)); }
   cheer() { const c = $('.guide .camel', this.root); if (c) { c.classList.remove('happy'); void c.getBoundingClientRect(); c.classList.add('happy'); setTimeout(() => c.classList.remove('happy'), 1100); } }
-  progress(v) { const b = $('.bar i', this.root); if (b) b.style.width = `${Math.round(v * 100)}%`; }
+  progress(v) { const [from, to] = this.range || [0, 1]; v = from + (to - from) * v; const b = $('.bar i', this.root); if (b) b.style.width = `${Math.round(v * 100)}%`; }
   // Wait until the child finds the right thing. A wrong tap is never punished:
   // the thing says its own name, then the question comes again.
   find(items, target, { onWrong, askAgain, wrongSay } = {}) {
@@ -84,7 +84,7 @@ export const HAND = '<path d="M-6 4 C-14 -8 4 -18 11 -6 L30 26 C36 18 48 22 50 3
 export function handOn(st, node, wait = 1500) {
   let h = null; const t = setTimeout(() => {
     if (!st.alive || !node.isConnected) return; const r = node.getBoundingClientRect();
-    h = el(`<div class="hand"><svg viewBox="-16 -20 124 142">${HAND}</svg></div>`); h.style.left = `${r.left + r.width / 2}px`; h.style.top = `${r.top + r.height * 0.55}px`; st.root.append(h);
+    h = el(`<div class="hand"><svg viewBox="-16 -20 124 142">${HAND}</svg></div>`); h.style.left = `${Math.min(r.left + r.width / 2, innerWidth - 78)}px`; h.style.top = `${r.top + r.height * 0.55}px`; st.root.append(h);
   }, window.__fast ? 1 : wait);
   const off = () => { clearTimeout(t); h?.remove(); }; st.cleanups.push(off); node.addEventListener('pointerdown', off, { once: true }); return off;
 }

@@ -1,6 +1,6 @@
 // Ciyaar: a different game for every place after Letters.
-import { el, shuffle, others, $, $$, draggable, Gone } from './lib.js';
-import { pic, datePic } from './art.js';
+import { el, shuffle, others, handOn, $, $$, draggable, Gone } from './lib.js';
+import { pic, datePic, icon } from './art.js';
 import { fx } from './audio.js';
 import { SPOTS, VIEW, bodyFig } from './bodyfig.js';
 import { ALL_WORDS, GIFTS, ORDER_PAIRS, cap, mixLine, orderLine, sentence, wordLine } from './content.js';
@@ -249,4 +249,19 @@ async function world(st, u, l, box) {
 }
 
 export const GAMES = { seek, weave, doors, market, count, wash, torch, line, world };
-export async function play(st, unit, lesson, box) { box.className = `box g-${unit.game}`; await GAMES[unit.game](st, unit, lesson, box); st.confetti(); await st.say(lesson.end); await st.sleep(400); }
+// First meet the five words: see it, hear it, tap it. Then the game uses only these words.
+async function teach(st, u, l, box) {
+  const ws = l.words; box.className = 'box teach'; box.innerHTML = '<div class="meet"></div><div class="met"></div>';
+  const meet = $('.meet', box), met = $('.met', box);
+  for (const [i, w] of ws.entries()) {
+    const c = el(`<button class="meetcard"><span class="art">${pic(w.id)}</span><b>${w.so}</b><span class="ear2">${icon('sound')}</span></button>`); meet.replaceChildren(c);
+    go(st.ask(() => st.say(sentence(u, w), w.so))); const off = handOn(st, c, i ? 2600 : 1600);
+    await once(st, c); off(); st.settle(); fx.pop(); c.classList.add('hop'); await st.say(wordLine(w), w.so);
+    const m = el(`<span class="metone">${pic(w.id)}<em>${w.so}</em></span>`); m.style.visibility = 'hidden'; met.append(m); await st.fly($('.art', c), m, { scale: .3 }); m.style.visibility = ''; st.cheer(); st.progress((i + 1) / ws.length);
+  }
+  await st.sleep(700);
+}
+export async function play(st, unit, lesson, box) {
+  st.range = [0, 0.3]; await teach(st, unit, lesson, box);
+  st.range = [0.3, 1]; box.className = `box g-${unit.game}`; await GAMES[unit.game](st, unit, lesson, box); st.confetti(); await st.sleep(400);
+}

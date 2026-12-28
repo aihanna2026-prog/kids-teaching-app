@@ -7,11 +7,12 @@ import { store } from './store.js';
 
 const unitOf = (w) => UNITS.find((u) => u.words.includes(w));
 
-export async function test(st, words, box) {
+// pool: only these words may be wrong answers, for the short test after a story
+export async function test(st, words, box, pool5) {
   box.innerHTML = '<div class="q"></div>'; const q = $('.q', box); let first = true, missed = 0;
   for (let n = 0; n < words.length; n++) {
     const w = words[n], u = unitOf(w), isL = !!w.isLetter; let wrong = 0;
-    const pool = isL ? LETTERS.filter((x) => x.word.so[0] !== w.word.so[0]) : u.words.filter((x) => (w.color ? x.color : !x.color));
+    const pool = pool5 || (isL ? LETTERS.filter((x) => x.word.so[0] !== w.word.so[0]) : u.words.filter((x) => (w.color ? x.color : !x.color)));
     const opts = shuffle([w, ...others(pool, w, 2)]);
     const gap = '<span class="gap"></span>';
     const sent = isL ? `<span class="sent spell">${gap}<span>${w.word.so.slice(w.up.length)}</span></span>` : `<span class="sent"><span>${u.frame(w)}</span> ${gap}</span>`;

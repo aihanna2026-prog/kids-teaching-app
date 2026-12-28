@@ -1,19 +1,19 @@
 // Sheeko: a short story per lesson. The child's taps decide who walks into the picture.
 import { el, shuffle, others, $ } from './lib.js';
 import { pic } from './art.js';
-import { SAY, eitherLine, wordLine } from './content.js';
+import { SAY, eitherLine } from './content.js';
 import { fx } from './audio.js';
 import { tale } from './tale.js';
+import { test } from './test.js';
 
 const MOVE = { libaax: 'sleep', yaxaas: 'sleep', shimbir: 'fly', balanbaalis: 'fly', kalluun: 'swim', mas: 'wiggle', faras: 'run', ey: 'run', wiil: 'run', digaagad: 'run', daanyeer: 'jump', bakayle: 'jump', ilmo: 'wiggle', daruur: 'fly', dabayl: 'fly', dayax: 'glowy', qorrax: 'glowy', dab: 'glowy', xiddig: 'glowy', nal: 'glowy', hillaac: 'glowy' };
 const card = (w) => el(`<button class="card" data-id="${w.id}">${pic(w.id)}</button>`);
 
-export async function story(st, unit, lesson, box) {
-  if (lesson.tale) { await tale(st, box); return; }
+async function cards(st, lesson, box) {
   const ws = lesson.words;
   box.innerHTML = '<div class="cast"></div><div class="choices"></div>';
   const cast = $('.cast', box), choices = $('.choices', box);
-  const total = ws.length + 4; let done = 0;
+  const total = ws.length + 1; let done = 0;
   const step = () => st.progress(++done / total);
 
   const actor = (w) => {
@@ -51,14 +51,11 @@ export async function story(st, unit, lesson, box) {
       chosen.node.classList.add('loved'); await st.name(chosen.w); step(); await st.sleep(300);
     }
   }
-  // Who was that? Three quick ones from inside the story picture.
-  choices.replaceChildren(); cast.classList.add('recall');
-  for (const w of shuffle(ws).slice(0, 3)) {
-    const items = ws.map((x) => ({ w: x, node: cast.querySelector(`[data-id="${x.id}"]`) }));
-    const ask = () => st.which(w);
-    st.ask(ask).catch(() => {});
-    const { item } = await st.find(items, { w }, { askAgain: ask });
-    item.node.classList.add('found'); await st.praise(); item.node.classList.remove('found'); step();
-  }
-  st.confetti(); await st.say(lesson.end); await st.sleep(500);
+}
+
+// After the story, a short test on its five words.
+export async function story(st, unit, lesson, box) {
+  st.range = [0, 0.6]; await (lesson.tale ? tale(st, box) : cards(st, lesson, box));
+  st.range = [0.6, 1]; box.className = 'box storytest'; await test(st, shuffle(lesson.words), box, lesson.words);
+  st.confetti(); await st.sleep(500);
 }

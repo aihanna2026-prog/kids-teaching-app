@@ -62,7 +62,7 @@ export const UNITS = [
         ['Nirig wuxuu arkay geel.', 'Sac baa yimid.', 'Ri baa timid.', 'Dameer baa qayliyay.', 'Faras baa orday.'], 'Hooyo halkan ma joogto.', true),
       lesson([W('libaax', 'libaax', 'lion'), W('shabeel', 'shabeel', 'leopard'), W('maroodi', 'maroodi', 'elephant'), W('geri', 'geri', 'giraffe'), W('daanyeer', 'daanyeer', 'monkey')],
         'Nirig wuxuu tegay duurka.',
-        ['Libaax baa hurda.', 'Shabeel baa geed fuulay.', 'Maroodi baa biyo cabbay.', 'Geri baa caleen cunay.', 'Daanyeer baa booday.'], 'Duurku wuu qurux badan yahay!'),
+        ['Libaax baa hurda.', 'Shabeel baa geed saaran.', 'Maroodi baa biyo cabbay.', 'Geri baa caleen cunay.', 'Daanyeer baa booday.'], 'Duurku wuu qurux badan yahay!'),
       lesson([W('bisad', 'bisad', 'cat', 'f'), W('ey', 'ey', 'dog'), W('digaagad', 'digaagad', 'hen', 'f'), W('bakayle', 'bakayle', 'rabbit'), W('jiir', 'jiir', 'mouse')],
         'Nirig wuxuu yimid guri.',
         ['Bisad baa timid.', 'Ey baa ciyay.', 'Digaagad baa orodday.', 'Bakayle baa booday.', 'Jiir baa dhuuntay.'], 'Saaxiibbo cusub!'),
@@ -206,7 +206,7 @@ export const UNITS = [
         ['Geed baa baxay.', 'Ubax baa baxay.', 'Nirig wuxuu cunay caws.', 'Caleen baa dhacday.', 'Nirig wuxuu arkay dhagax.'], 'Waa qurux!'),
       lesson([W('webi', 'webi', 'river'), W('buur', 'buur', 'mountain', 'f'), W('lamadegaan', 'lamadegaan', 'desert'), W('bad', 'bad', 'sea', 'f'), W('jasiirad', 'jasiirad', 'island', 'f')],
         'Nirig meel fog buu u socdaa.',
-        ['Nirig wuxuu maray webi.', 'Nirig wuxuu fuulay buur.', 'Nirig wuxuu maray lamadegaan.', 'Nirig wuxuu arkay bad.', 'Nirig wuxuu arkay jasiirad.'], 'Guriga waan ku dhownahay!'),
+        ['Nirig wuxuu maray webi.', 'Nirig wuxuu arkay buur.', 'Nirig wuxuu maray lamadegaan.', 'Nirig wuxuu arkay bad.', 'Nirig wuxuu arkay jasiirad.'], 'Guriga waan ku dhownahay!'),
       lesson([W('hillaac', 'hillaac', 'lightning'), W('baraf', 'baraf', 'snow'), W('dab', 'dab', 'fire'), W('habeen', 'habeen', 'night'), W('maalin', 'maalin', 'day', 'f')],
         'Nirig guriga buu ku dhow yahay.',
         ['Nirig wuxuu arkay hillaac.', 'Nirig wuxuu taabtay baraf.', 'Nirig wuxuu arkay dab.', 'Waa habeen.', 'Waa maalin cusub!'], 'Hooyo! Nirig hooyadiis buu helay!'),
@@ -237,16 +237,13 @@ export const SAY = {
   find: 'Raadi xarafka!',
   unlock: 'Sheekooyinka iyo ciyaaraha waa la furay!',
 };
-// The sample story: Nirig looks for his mother
+// The first story: Nirig looks for his mother
 export const TALE = {
-  sleep: 'Nirig wuu hurdaa.', wake: 'Taabo Nirig!', where: 'Hooyo? Hooyo, xaggee joogtaa?', follow: 'Raadka raac!', mum: 'Hooyo?',
-  tail: 'Dabo baan arkaa!', cowNo: 'Muu! Hooyadaa ma ihi!', cowIs: 'Anigu waxaan ahay sac.', lick: 'Sac baa Nirig leefay!',
-  scarf: 'Yaa dharkayga cunaya?', pull: 'Soo jiid!', goatNo: 'Mee! Hooyadaa ma ihi!', goatIs: 'Anigu waxaan ahay ri.', goatHungry: 'Waan gaajaysnaa!',
-  ears: 'Dhego dhaadheer baan arkaa!', donkeyLoud: 'Hii-hoo! Hii-hoo!', donkeyNo: 'Hooyadaa ma ihi!', donkeyIs: 'Anigu waxaan ahay dameer.',
-  rock: 'Dhagax weyn baa jidka yaal.', call: 'Saaxiibbada u yeer!', callCow: 'Sac, kaalay!', callGoat: 'Ri, kaalay!', callDonkey: 'Dameer, kaalay!', push: 'Riix! Riix!',
-  horseWho: 'Yaa i toosiyay?', horseNo: 'Hooyadaa ma ihi!', horseIs: 'Anigu waxaan ahay faras.', ride: 'I fuul!', run: 'Orod, faras, orod!',
-  climb: 'Nirig wuxuu fuulay buur.', moved: 'Buurtu way dhaqaaqday!', notHill: 'Buur ma aha! Waa geel!', mumYes: 'Hooyo!', breakfast: 'Quraac baan kuu keenay!', love: 'Waan ku jeclahay, hooyo!',
+  wake: 'Taabo Nirig!', where: 'Hooyo, xaggee joogtaa?', follow: 'Raadka raac!', what: 'Waa maxay?', no: 'Hooyadaa ma ihi!',
+  scarf: 'Yaa dharkayga cunaya?', pull: 'Hal, laba, saddex!', loud: 'Hii-hoo! Hii-hoo!', go: 'Aan tagno!',
+  hill: 'Waa buur weyn!', moved: 'Buurtu way dhaqaaqday!', notHill: 'Buur ma aha! Waa geel!', love: 'Waan ku jeclahay, hooyo!',
 };
+export const iAm = (word) => `Anigu waxaan ahay ${word}.`;
 export const PRAISE = ['Waa sax!', 'Aad baad u fiican tahay!', 'Shaqo fiican!', 'Hagaag!'];
 
 export const GIFTS = [['ubax', 'ubax'], ['buug', 'buug'], ['biyo', 'biyo'], ['timir', 'timir'], ['shaah', 'shaah']];
@@ -276,12 +273,12 @@ export function allPhrases() {
   Object.values(SAY).forEach((t) => add(t, 'line'));
   PRAISE.forEach((t) => add(t, 'line'));
   Object.values(TALE).forEach((t) => add(t, 'story'));
+  ['sac', 'ri', 'dameer', 'faras'].forEach((id) => join(iAm(id), 'story', ['Anigu waxaan ahay', wordLine(ALL_WORDS.get(id))]));
   UNITS.forEach((u) => {
     add(cap(u.so), 'word');
     add(u.how, 'line');
     u.lessons.forEach((l) => {
-      add(l.end, 'story');
-      if (u.letters) return;
+      if (u.letters) { add(l.end, 'story'); return; }
       if (!l.tale) { add(l.intro, 'story'); l.lines.forEach((t) => add(t, 'story')); add(eitherLine(l.words[0], l.words[1]), 'story'); }
       l.words.forEach((w, i) => {
         join(sentence(u, w), 'sentence', [u.frame(w), wordLine(w)]);
