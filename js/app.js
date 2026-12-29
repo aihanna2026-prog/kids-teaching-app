@@ -37,16 +37,13 @@ function map(greet) {
       ${i === cur ? `<div class="here">${camel(done ? 'happy' : '')}</div>` : ''}</section>`; }).join('')}
     <section class="spot last ${done ? 'open' : 'shut'}">${scene('family', { landmark: false })}<div class="mum">${mother()}${done ? camel('kid happy') : ''}</div><div class="sign"><b>Hooyo</b></div></section>
   </div></div>
-  <header class="top">${store.kids().length > 1 ? face(store.kid(), 'data-go="start"', 'small') : ''}<div class="pill" title="Streak"><svg viewBox="0 0 100 100"><path d="M52 6 C60 30 84 38 80 64 C78 84 64 94 50 94 C34 94 20 82 20 64 C20 50 30 44 32 32 C40 36 42 42 43 48 C52 38 54 22 52 6Z" fill="#EE9440"/><path d="M50 90 C40 90 33 82 34 72 C36 62 46 60 50 48 C58 60 66 64 66 74 C66 84 59 90 50 90Z" fill="#F6CF7A"/></svg><b>${store.streakNow()}</b></div>
-    <div class="pill"><svg viewBox="0 0 100 100"><path d="M50 8 a30 30 0 0 1 17 55 q-4 4 -4 11 h-26 q0 -7 -4 -11 a30 30 0 0 1 17 -55z" fill="#F2C35B"/><rect x="38" y="78" width="24" height="7" rx="3.500" fill="#8CA3A8"/><rect x="42" y="88" width="16" height="6" rx="3" fill="#8CA3A8"/></svg><b>${store.s.hints}</b></div>
-    <span class="grow"></span>
-    ${store.knownWords().length ? `<button class="round" id="mix" aria-label="Soo celi">${icon('again')}</button>` : ''}
-    <button class="round" data-go="album" aria-label="Xiddigaha">${STAR(true)}</button><button class="round soft" data-go="gate" aria-label="Waalid">${icon('parent')}</button></header>`);
+  <header class="top"><div class="tally"><span title="Streak"><svg viewBox="0 0 100 100"><path d="M52 6 C60 30 84 38 80 64 C78 84 64 94 50 94 C34 94 20 82 20 64 C20 50 30 44 32 32 C40 36 42 42 43 48 C52 38 54 22 52 6Z" fill="#EE9440"/><path d="M50 90 C40 90 33 82 34 72 C36 62 46 60 50 48 C58 60 66 64 66 74 C66 84 59 90 50 90Z" fill="#F6CF7A"/></svg><b>${store.streakNow()}</b></span><span title="Hints"><svg viewBox="0 0 100 100"><path d="M50 8 a30 30 0 0 1 17 55 q-4 4 -4 11 h-26 q0 -7 -4 -11 a30 30 0 0 1 17 -55z" fill="#F2C35B"/><rect x="38" y="78" width="24" height="7" rx="3.500" fill="#8CA3A8"/><rect x="42" y="88" width="16" height="6" rx="3" fill="#8CA3A8"/></svg><b>${store.s.hints}</b></span></div><span class="grow"></span>${store.kids().length > 1 ? face(store.kid(), 'data-go="start"', 'small') : ''}</header>
+  <nav class="tabs"><button id="mix" aria-label="Soo celi" ${store.knownWords().length ? '' : 'disabled'}>${icon('again')}</button><button data-go="album" aria-label="Xiddigaha">${STAR(true)}</button><button data-go="gate" aria-label="Waalid">${icon('parent')}</button></nav>`);
   const j = $('.journey', app), spot = $$('.spot', app)[done ? UNITS.length : cur];
   j.scrollLeft = spot.offsetLeft - (j.clientWidth - spot.clientWidth) / 2;
   j.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { j.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   $$('.place', app).forEach((b) => { b.onclick = () => { const i = +b.dataset.u; if (!store.unitOpen(i)) { fx.soft(); b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble'); return; } fx.tap(); unit(UNITS[i]); }; });
-  if ($('#mix')) $('#mix').onclick = () => { fx.tap(); mix(); };
+  $('#mix').onclick = () => { fx.tap(); mix(); };
   if (!done && !store.lessonDone(UNITS[cur].id, 0)) handOn(st, $('.spot.now .place', app), 400);
   quiet((async () => { if (greet === true) await st.say(SAY.welcome); if (done) await st.say(SAY.home); })());
 }

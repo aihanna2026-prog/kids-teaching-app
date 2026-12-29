@@ -106,8 +106,8 @@ async function market(st, u, l, box) {
       const w = await new Promise((res, rej) => {
         st.cleanups.push(() => rej(new Gone())); let miss = 0, busy = false, noHand = handOver(st, items.map((x) => x.node), st.shown ? 6000 : 300); st.shown = true; st.glow = () => items.find((x) => x.w === left[0]).node.classList.add('glow');
         items.forEach((x) => { x.node.onclick = async () => {
-          st.arm(); noHand(); if (left.includes(x.w)) { items.forEach((y) => { y.node.onclick = null; y.node.classList.remove('glow'); }); res(x); return; }
-          noHand = handOver(st, items.map((y) => y.node), 6000); if (busy) return; busy = true; miss++; st.misses++; fx.soft(); x.node.classList.remove('wobble'); void x.node.offsetWidth; x.node.classList.add('wobble');
+          st.arm(); noHand(); if (left.includes(x.w)) { st.mark(x.node, true); items.forEach((y) => { y.node.onclick = null; y.node.classList.remove('glow'); }); res(x); return; }
+          noHand = handOver(st, items.map((y) => y.node), 6000); if (busy) return; busy = true; miss++; st.misses++; st.mark(x.node, false);
           try { await st.name(x.w); if (miss > 1) st.glow(); await ask(); } catch (e) { if (!(e instanceof Gone)) throw e; } finally { busy = false; }
         }; draggable(x.node, { zone: () => [client], onDrop: () => x.node.click() }); });
       });
@@ -136,8 +136,8 @@ async function count(st, u, l, box) {
       // the first number shows how it works
       const add = () => { if (n >= cells.length) return; st.arm(); noHand(); pile.classList.remove('glow'); n++; if (w === ws[0]) noHand = handOn(st, n < w.n ? pile : ok, 500); st.turn++; draw(); fx.count(n); st.caption(cap(all[n - 1].so)); go(st.name(all[n - 1])); };
       pile.onclick = add; $('.basket', box).onclick = () => { if (n > start) { n--; draw(); fx.tap(); } };
-      ok.onclick = async () => { if (n === start) return; st.arm(); if (n === w.n) { pile.onclick = ok.onclick = $('.basket', box).onclick = null; st.settle(); res(); return; }
-        miss++; st.misses++; fx.soft(); $('.basket', box).classList.remove('wobble'); void box.offsetWidth; $('.basket', box).classList.add('wobble'); if (miss > 1 && n < w.n) pile.classList.add('glow'); st.turn++; go(st.name(all[n - 1]).then(ask)); };
+      ok.onclick = async () => { if (n === start) return; st.arm(); if (n === w.n) { st.mark($('.basket', box), true); pile.onclick = ok.onclick = $('.basket', box).onclick = null; st.settle(); res(); return; }
+        miss++; st.misses++; st.mark($('.basket', box), false); if (miss > 1 && n < w.n) pile.classList.add('glow'); st.turn++; go(st.name(all[n - 1]).then(ask)); };
     });
     fx.good(); st.cheer(); $('.basket', box).classList.add('full'); await st.say(sentence(u, w), w.so); await st.sleep(300); tick();
   }
@@ -165,7 +165,7 @@ async function wash(st, u, l, box) {
       st.cleanups.push(() => rej(new Gone())); let down = false, clean = 0, miss = 0, busy = false; const noHand = handOver(st, $$('.mud', svg).reverse(), w === ws[0] ? 300 : 6000);
       const scrub = (e, start) => {
         if (!down) return; st.arm(); const [x, y] = pos(e), hit = near(x, y); if (!hit) return;
-        if (hit === w) { clean += start ? 3 : 1; bubble(x, y); if (Math.random() < .3) fx.splash(); m.style.opacity = Math.max(0, 1 - clean / 16); if (clean >= 16) { svg.onpointerdown = svg.onpointermove = null; m.remove(); res(); } } else if (start && !busy) { busy = true; miss++; st.misses++; fx.soft(); go(st.name(hit).then(() => { if (miss > 1) st.glow(); return ask(); }).finally(() => { busy = false; })); }
+        if (hit === w) { clean += start ? 3 : 1; bubble(x, y); if (Math.random() < .3) fx.splash(); m.style.opacity = Math.max(0, 1 - clean / 16); if (clean >= 16) { svg.onpointerdown = svg.onpointermove = null; m.remove(); res(); } } else if (start && !busy) { busy = true; miss++; st.misses++; { const d = $(`.mud[data-id="${hit.id}"]`, svg); if (d) st.mark(d, false); else fx.buzz(); } go(st.name(hit).then(() => { if (miss > 1) st.glow(); return ask(); }).finally(() => { busy = false; })); }
       };
       svg.onpointerdown = (e) => { noHand(); down = true; svg.setPointerCapture?.(e.pointerId); scrub(e, true); }; svg.onpointermove = (e) => scrub(e); svg.onpointerup = svg.onpointercancel = () => { down = false; };
     });

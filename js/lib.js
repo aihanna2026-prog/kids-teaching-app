@@ -55,9 +55,8 @@ export class Stage {
       items.forEach((x) => {
         x.node.onclick = async () => {
           if (!this.alive) return; this.arm(); noHand();
-          if (x === right) { store.saw(target.w.id, miss === 0); off(); fx.pop(); resolve({ miss, item: x }); return; }
-          noHand = show(6000); if (busy) return; busy = true; miss++; this.misses++; fx.soft();
-          x.node.classList.remove('wobble'); void x.node.offsetWidth; x.node.classList.add('wobble');
+          if (x === right) { store.saw(target.w.id, miss === 0); off(); this.mark(x.node, true); fx.pop(); resolve({ miss, item: x }); return; }
+          noHand = show(6000); if (busy) return; busy = true; miss++; this.misses++; this.mark(x.node, false);
           try {
             await onWrong?.(x); if (wrongSay) await wrongSay(x); else await this.name(x.w);
             if (miss >= 2) glow();
@@ -66,6 +65,15 @@ export class Stage {
         };
       });
     });
+  }
+  // Green with a tick, or red with a cross and a buzz. It shows on whatever was chosen: a card, a word, an animal.
+  mark(node, ok) {
+    $('.mark', this.root)?.remove();
+    const r = node.getBoundingClientRect(), b = el(`<div class="mark ${ok ? 'yes' : 'no'}"><svg viewBox="0 0 100 100"><path d="${ok ? 'M27 52 L44 69 L74 34' : 'M33 33 L67 67 M67 33 L33 67'}"/></svg></div>`);
+    b.style.left = `${Math.min(r.right - 14, innerWidth - 30)}px`; b.style.top = `${Math.max(r.top + 10, 30)}px`; this.root.append(b); setTimeout(() => b.remove(), ok ? 1300 : 1500);
+    if (ok) { node.classList.remove('wrong'); node.classList.add('right'); clearTimeout(node.red); node.red = setTimeout(() => node.classList.remove('right'), 1700); return; }
+    fx.buzz(); node.classList.remove('wobble'); void node.getBoundingClientRect(); node.classList.add('wobble', 'wrong');
+    clearTimeout(node.red); node.red = setTimeout(() => node.classList.remove('wrong'), 1500);
   }
   confetti(n = 26) {
     const box = el('<div class="confetti"></div>');
@@ -83,7 +91,7 @@ export class Stage {
 // The hand that shows what to do.
 export const HAND = '<path d="M-6 4 C-14 -8 4 -18 11 -6 L30 26 C36 18 48 22 50 30 C58 25 68 30 70 38 C80 36 88 44 90 54 L96 82 C98 98 84 112 66 112 L52 112 C42 112 34 106 28 98 L4 70 C-4 58 10 48 20 56 L26 62Z" fill="#fff" stroke="#1F3F4A" stroke-width="5" stroke-linejoin="round"/>';
 const newHand = () => el(`<div class="hand"><svg viewBox="-16 -20 124 142">${HAND}</svg></div>`);
-const aim = (h, node) => { const r = node.getBoundingClientRect(); h.style.left = `${Math.max(0, Math.min(r.left + r.width / 2, innerWidth - 78))}px`; h.style.top = `${Math.max(0, Math.min(r.top + r.height * 0.55, innerHeight - 90))}px`; };
+const aim = (h, node) => { const r = node.getBoundingClientRect(), next = node.classList.contains('next'); h.style.left = `${Math.max(0, Math.min(r.left + r.width * (next ? 0.7 : 0.5), innerWidth - 78))}px`; h.style.top = `${Math.max(0, Math.min(r.top + r.height * (next ? 0.3 : 0.55), innerHeight - 90))}px`; };
 // Shows a hand after `wait` and keeps calling step() until off() is called. off() may be called more than once.
 function hand(st, wait, every, step) {
   let h = null, loop = 0;

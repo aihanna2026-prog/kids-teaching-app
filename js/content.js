@@ -139,7 +139,7 @@ export const UNITS = [
     ],
   },
   {
-    id: 'nature', so: 'Dabeecadda', en: 'Weather and nature', place: 'Buuraha iyo badda', game: 'world',
+    id: 'nature', so: 'Jawiga', en: 'Weather and nature', place: 'Buuraha iyo badda', game: 'world',
     frame: () => 'Waxaan arkaa', ask: (w) => `Raadi ${w.so}!`,
     lessons: [
       lesson([W('qorrax', 'qorrax', 'sun', 'f'), W('dayax', 'dayax', 'moon'), W('daruur', 'daruur', 'cloud', 'f'), W('roob', 'roob', 'rain'), W('dabayl', 'dabayl', 'wind', 'f')]),

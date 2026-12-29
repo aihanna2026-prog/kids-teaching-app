@@ -80,6 +80,7 @@ export const fx = {
   tap: () => note(520, 0, 0.18, 0.06),
   good: () => { note(523, 0); note(659, 0.09); note(784, 0.18, 0.7); },
   soft: () => { note(311, 0, 0.35, 0.07); note(277, 0.12, 0.4, 0.06); },
+  buzz: () => { note(150, 0, 0.16, 0.07, 'sawtooth'); note(120, 0.19, 0.3, 0.07, 'sawtooth'); if (store.s.set.fx) navigator.vibrate?.([90, 60, 160]); },
   win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => note(f, i * 0.11, 0.9, 0.1)),
   pop: () => note(880, 0, 0.12, 0.06),
   knock: () => { note(150, 0, 0.12, 0.25, 'triangle'); note(150, 0.16, 0.12, 0.25, 'triangle'); },
