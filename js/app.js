@@ -15,6 +15,8 @@ const native = !!window.Capacitor?.isNativePlatform?.(); // inside the app from 
 function screen(cls, html) { stage?.end(); app.className = cls; app.innerHTML = html; if (cls !== 'start' && !history.state?.inside) history.pushState({ inside: true }, ''); stage = new Stage(app); $$('[data-go]', app).forEach((b) => { b.onclick = () => { fx.tap(); ROUTES[b.dataset.go](); }; }); return stage; }
 const quiet = (p) => p?.catch?.((e) => { if (!(e instanceof Gone)) console.error(e); });
 const homeBtn = '<button class="round home" data-go="map" aria-label="Guriga">' + icon('home') + '</button>';
+const FLAME = '<svg viewBox="0 0 100 100"><path d="M52 6 C60 30 84 38 80 64 C78 84 64 94 50 94 C34 94 20 82 20 64 C20 50 30 44 32 32 C40 36 42 42 43 48 C52 38 54 22 52 6Z" fill="#EE9440"/><path d="M50 90 C40 90 33 82 34 72 C36 62 46 60 50 48 C58 60 66 64 66 74 C66 84 59 90 50 90Z" fill="#F6CF7A"/></svg>';
+const BULB = '<svg viewBox="0 0 100 100"><path d="M50 8 a30 30 0 0 1 17 55 q-4 4 -4 11 h-26 q0 -7 -4 -11 a30 30 0 0 1 17 -55z" fill="#F2C35B"/><rect x="38" y="78" width="24" height="7" rx="3.500" fill="#8CA3A8"/><rect x="42" y="88" width="16" height="6" rx="3" fill="#8CA3A8"/></svg>';
 const three = (n) => [1, 2, 3].map((i) => STAR(i <= n)).join('');
 
 // ---------------------------------------------------------------- start
@@ -28,20 +30,38 @@ function start() {
 }
 
 // ---------------------------------------------------------------- the journey map
+// The map moves one whole place at a time: a swipe, a turn of the wheel, a key or the arrow.
+// A child's short, slow swipe counts too, which the browser's own snapping would undo.
+function turnPages(j, at) {
+  const last = $$('.spot', j).length - 1, go = (smooth) => j.scrollTo({ top: at * j.clientHeight, behavior: smooth ? 'smooth' : 'instant' });
+  go(false); new ResizeObserver(() => go(false)).observe(j);
+  j.page = (d) => { at = Math.max(0, Math.min(last, at + d)); go(true); };
+  let wheel = -1000, down = null;
+  j.addEventListener('wheel', (e) => { e.preventDefault(); if (Math.abs(e.deltaY) < 8 || e.timeStamp - wheel < 650) return; wheel = e.timeStamp; j.page(Math.sign(e.deltaY)); }, { passive: false });
+  j.addEventListener('pointerdown', (e) => { if (e.isPrimary && !e.button) down = { y: e.clientY, x: e.clientX, id: e.pointerId, top: j.scrollTop, on: false }; });
+  j.addEventListener('pointermove', (e) => {
+    if (!down || e.pointerId !== down.id) return; const dy = e.clientY - down.y;
+    if (!down.on) { if (Math.abs(dy) < 10) return; down.on = true; j.setPointerCapture(e.pointerId); }
+    j.scrollTo({ top: down.top - dy, behavior: 'instant' });
+  });
+  const up = (e) => { if (!down || e.pointerId !== down.id) return; const { on, y } = down, dy = e.clientY - y; down = null; if (on) j.page(e.type === 'pointerup' && Math.abs(dy) > 35 ? -Math.sign(dy) : 0); };
+  j.addEventListener('pointerup', up); j.addEventListener('pointercancel', up);
+}
 function map(greet) {
   const cur = Math.min(store.current(), UNITS.length - 1), done = store.current() >= UNITS.length;
   const st = screen('map', `<div class="journey"><div class="land">
     ${UNITS.map((u, i) => { const open = store.unitOpen(i), s = store.testStars(u.id); return `<section class="spot ${open ? 'open' : 'shut'} ${i === cur && !done ? 'now' : ''}" style="--i:${i}">${scene(u.id, { landmark: false })}
       <button class="place" data-u="${i}" ${open ? '' : 'aria-disabled="true"'} aria-label="${cap(u.so)}">${landmark(u.id)}${open ? '' : `<span class="lock">${icon('lock')}</span>`}</button>
       <div class="sign"><b>${cap(u.so)}</b>${store.s.set.english ? `<small>${u.en}</small>` : ''}<span class="mini">${s ? three(s) : u.lessons.map((_, k) => `<i class="${store.lessonDone(u.id, k) ? 'on' : ''}"></i>`).join('') + '<i class="flag"></i>'}</span></div>
+      <button class="more" aria-label="Hoos">${icon('down')}</button>
       ${i === cur ? `<div class="here">${camel(done ? 'happy' : '')}</div>` : ''}</section>`; }).join('')}
     <section class="spot last ${done ? 'open' : 'shut'}">${scene('family', { landmark: false })}<div class="mum">${mother()}${done ? camel('kid happy') : ''}</div><div class="sign"><b>Hooyo</b></div></section>
   </div></div>
-  <header class="top"><div class="tally"><span title="Streak"><svg viewBox="0 0 100 100"><path d="M52 6 C60 30 84 38 80 64 C78 84 64 94 50 94 C34 94 20 82 20 64 C20 50 30 44 32 32 C40 36 42 42 43 48 C52 38 54 22 52 6Z" fill="#EE9440"/><path d="M50 90 C40 90 33 82 34 72 C36 62 46 60 50 48 C58 60 66 64 66 74 C66 84 59 90 50 90Z" fill="#F6CF7A"/></svg><b>${store.streakNow()}</b></span><span title="Hints"><svg viewBox="0 0 100 100"><path d="M50 8 a30 30 0 0 1 17 55 q-4 4 -4 11 h-26 q0 -7 -4 -11 a30 30 0 0 1 17 -55z" fill="#F2C35B"/><rect x="38" y="78" width="24" height="7" rx="3.500" fill="#8CA3A8"/><rect x="42" y="88" width="16" height="6" rx="3" fill="#8CA3A8"/></svg><b>${store.s.hints}</b></span></div><span class="grow"></span>${store.kids().length > 1 ? face(store.kid(), 'data-go="start"', 'small') : ''}</header>
-  <nav class="tabs"><button id="mix" aria-label="Soo celi" ${store.knownWords().length ? '' : 'disabled'}>${icon('again')}</button><button data-go="album" aria-label="Xiddigaha">${STAR(true)}</button><button data-go="gate" aria-label="Waalid">${icon('parent')}</button></nav>`);
+  <header class="top"><div class="tally"><span>${FLAME}<b>${store.streakNow()}</b><small>${store.streakNow() === 1 ? 'maalin' : 'maalmood'}</small></span></div><span class="grow"></span>${store.kids().length > 1 ? face(store.kid(), 'data-go="start"', 'small') : ''}</header>
+  <nav class="tabs"><button id="mix" ${store.knownWords().length ? '' : 'disabled'}>${icon('cards')}<b>Ku celi</b></button><button data-go="album">${STAR(true)}<b>Xiddigo</b></button><button data-go="gate">${icon('parent')}<b>Waalid</b></button></nav>`);
   const j = $('.journey', app), spot = $$('.spot', app)[done ? UNITS.length : cur];
-  j.scrollLeft = spot.offsetLeft - (j.clientWidth - spot.clientWidth) / 2;
-  j.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { j.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  turnPages(j, $$('.spot', app).indexOf(spot));
+  $$('.more', app).forEach((b) => { b.onclick = () => { fx.tap(); j.page(1); }; });
   $$('.place', app).forEach((b) => { b.onclick = () => { const i = +b.dataset.u; if (!store.unitOpen(i)) { fx.soft(); b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble'); return; } fx.tap(); unit(UNITS[i]); }; });
   $('#mix').onclick = () => { fx.tap(); mix(); };
   if (!done && !store.lessonDone(UNITS[cur].id, 0)) handOn(st, $('.spot.now .place', app), 400);
@@ -133,9 +153,10 @@ function about() {
     <section class="panel"><h3>What your child learns</h3><div class="topics">${UNITS.map((u) => `<div>${landmark(u.id)}<b>${cap(u.so)}</b><small>${u.en}</small></div>`).join('')}</div>
       <p>The 26 letters of the Somali alphabet and ${words} everyday words, in ${lessons} short lessons and ${UNITS.length} tests. Children learn to understand spoken words, recognise letters and written words, and use a word in a simple sentence such as “Kani waa libaax” (This is a lion).</p></section>
     <section class="panel"><h3>How it works</h3><ol><li><b>Letters first.</b> The child sees and hears a letter, then finds it.</li><li><b>Then the child chooses.</b> Sheeko is a story to take part in. Ciyaar is a game, and it's different in every place.</li><li><b>A small test</b> opens the next place. Wrong answers are never punished, and the child can always try again.</li></ol><p>One lesson a day is enough. A lesson each day keeps the streak, and every third day earns a hint for the tests.</p></section>
+    <section class="panel signs"><h3>What the signs mean</h3><p>${FLAME}<span><b>Days in a row.</b> One finished lesson a day keeps the flame going.</span></p><p>${icon('cards')}<span><b>Ku celi.</b> A short review of words the child already learned.</span></p><p>${STAR(true)}<span><b>Xiddigo.</b> Stickers, stars and all the learned words.</span></p><p>${icon('parent')}<span><b>Waalid.</b> Progress and settings, for grown-ups.</span></p><p>${BULB}<span><b>Hint.</b> In a test, it takes away one wrong answer.</span></p></section>
     ${installPanel()}
     <section class="panel"><h3>Privacy</h3><p>There is no account, no advertising and no tracking. The app never asks for a name, a photo or the microphone. Progress is saved only on this device, so it doesn't move to another one, and clearing the browser's data deletes it.${native ? '' : " The company that hosts the website can see visitors' internet addresses, as with any website."}</p></section>
-    <section class="panel"><h3>Settings and progress</h3><p>Start the app and tap the person icon at the top right. A small sum keeps children out.</p></section></div>`);
+    <section class="panel"><h3>Settings and progress</h3><p>Start the app and tap “Waalid” at the bottom right of the map. A small sum keeps children out.</p></section></div>`);
   wireInstall();
 }
 
@@ -167,7 +188,7 @@ addEventListener('popstate', () => { if (app.className === 'start') return; cons
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { $('.home', app)?.click(); return; }
   const j = $('.journey', app);
-  if (j && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { j.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * $('.spot', app).clientWidth, behavior: 'smooth' }); e.preventDefault(); return; }
+  if (j && /^Arrow/.test(e.key)) { j.page(e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1); e.preventDefault(); return; }
   if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && (document.activeElement === document.body || !document.activeElement)) {
     const one = $$('.tappable', app); const b = one.length ? one[0] : $('.go, .next, .spot.now .place', app); if (b) { e.preventDefault(); b.click(); }
   }

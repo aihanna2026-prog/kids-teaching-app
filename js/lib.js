@@ -91,7 +91,7 @@ export class Stage {
 // The hand that shows what to do.
 export const HAND = '<path d="M-6 4 C-14 -8 4 -18 11 -6 L30 26 C36 18 48 22 50 30 C58 25 68 30 70 38 C80 36 88 44 90 54 L96 82 C98 98 84 112 66 112 L52 112 C42 112 34 106 28 98 L4 70 C-4 58 10 48 20 56 L26 62Z" fill="#fff" stroke="#1F3F4A" stroke-width="5" stroke-linejoin="round"/>';
 const newHand = () => el(`<div class="hand"><svg viewBox="-16 -20 124 142">${HAND}</svg></div>`);
-const aim = (h, node) => { const r = node.getBoundingClientRect(), next = node.classList.contains('next'); h.style.left = `${Math.max(0, Math.min(r.left + r.width * (next ? 0.7 : 0.5), innerWidth - 78))}px`; h.style.top = `${Math.max(0, Math.min(r.top + r.height * (next ? 0.3 : 0.55), innerHeight - 90))}px`; };
+const aim = (h, node) => { const r = node.getBoundingClientRect(), next = node.classList.contains('next'); h.style.visibility = r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth || r.top + r.height / 2 < 0 || r.top + r.height / 2 > innerHeight ? 'hidden' : ''; h.style.left = `${Math.max(0, Math.min(r.left + r.width * (next ? 0.7 : 0.5), innerWidth - 78))}px`; h.style.top = `${Math.max(0, Math.min(r.top + r.height * (next ? 0.3 : 0.55), innerHeight - 90))}px`; };
 // Shows a hand after `wait` and keeps calling step() until off() is called. off() may be called more than once.
 function hand(st, wait, every, step) {
   let h = null, loop = 0;
@@ -108,15 +108,6 @@ export function handOn(st, node, wait = 150) {
 export function handOver(st, nodes, wait = 300) {
   let i = 0;
   return hand(st, wait, 1100, (h) => { const left = nodes.filter((n) => n.isConnected); if (!left.length) return false; h.classList.add('over'); aim(h, left[i++ % left.length]); return true; });
-}
-// The test: carry a word up to the gap. Every word is carried in turn, for the same reason.
-export function handCarry(st, nodes, target, wait = 300) {
-  let i = 0;
-  return hand(st, wait, 2400, (h) => {
-    const left = nodes.filter((n) => n.isConnected && !n.classList.contains('gone')); if (!left.length || !target.isConnected) return false;
-    const a = left[i++ % left.length].getBoundingClientRect(), b = target.getBoundingClientRect(); h.classList.add('carry');
-    h.style.left = `${a.left + a.width / 2}px`; h.style.top = `${a.top + a.height * 0.5}px`; h.style.setProperty('--tx', `${b.left + b.width / 2 - a.left - a.width / 2}px`); h.style.setProperty('--ty', `${b.top + b.height * 0.4 - a.top - a.height * 0.5}px`); return true;
-  });
 }
 export const stars = (m) => (m <= 2 ? 3 : m <= 6 ? 2 : 1);
 

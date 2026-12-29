@@ -16,7 +16,7 @@ adb shell input tap $((w / 2)) $((h * 72 / 100))
 sleep 6
 adb exec-out screencap -p > shots/android-2-map.png
 front() { adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|ResumedActivity' | grep -q app.nirig.kids; }
-adb shell input tap $((w / 2)) $((h * 47 / 100))
+adb shell input tap $((w / 2)) $((h * 40 / 100))
 sleep 5
 adb exec-out screencap -p > shots/android-3-lesson.png
 adb shell input keyevent KEYCODE_BACK

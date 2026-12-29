@@ -75,6 +75,8 @@ const LINE_ICONS = {
   parent: '<circle cx="50" cy="34" r="15"/><path d="M20 84 q2 -26 30 -26 t30 26"/>',
   book: '<path d="M50 26 Q34 16 14 20 V76 Q34 72 50 82 Q66 72 86 76 V20 Q66 16 50 26 V82"/>',
   play: '<path d="M34 22 L78 50 L34 78Z" fill="currentColor"/>',
+  cards: '<rect x="36" y="12" width="48" height="58" rx="11"/><path d="M22 30 Q16 32 16 40 V76 Q16 88 28 88 H60"/><circle cx="60" cy="41" r="9"/>',
+  down: '<path d="M22 38 L50 64 L78 38"/>',
   again: '<path d="M78 40 A32 32 0 1 0 82 56"/><path d="M82 20 V42 H60"/>',
 };
 export const icon = (n) => `<svg class="icon" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE_ICONS[n]}</svg>`;

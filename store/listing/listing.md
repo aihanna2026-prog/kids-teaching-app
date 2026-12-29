@@ -51,13 +51,13 @@ For ages 4 to 7.
 | Google: target age | 5 and under, and 6 to 8 |
 | Google: data safety | No data collected, no data shared |
 | Google: ads, and advertising ID | No |
-| Google: app access | Everything is available without a login. To let reviewers see every place: person icon, answer the sum, turn on "Open every place" |
+| Google: app access | Everything is available without a login. To let reviewers see every place: "Waalid" button at the bottom right, answer the sum, turn on "Open every place" |
 | Apple: Made for Kids | Yes. Apple allows one age band: 5 and under, 6 to 8, or 9 to 11. "5 and under" fits best, because no reading is needed |
 | Apple: app privacy | Data not collected |
 | Apple: age rating questions | None of the listed content |
 | Apple: encryption | None. This is already set in the project |
 
-**Note for reviewers:** Nirig teaches Somali to children aged 4 to 7. All content is inside the app and works offline. No login is needed. To see every lesson at once, tap the person icon at the top right, answer the sum, and turn on "Open every place".
+**Note for reviewers:** Nirig teaches Somali to children aged 4 to 7. All content is inside the app and works offline. No login is needed. To see every lesson at once, tap the "Waalid" (parents) button at the bottom right, answer the sum, and turn on "Open every place".
 
 ## Keep as proof
 - The receipt and terms for the paid voice, because they show the voice may be used in an app.
