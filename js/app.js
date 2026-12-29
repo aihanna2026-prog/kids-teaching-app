@@ -163,6 +163,8 @@ function parent() {
 
 const ROUTES = { map: () => map(), album, gate, about, start };
 // The back button of a phone or browser goes one screen back. On the first screen it leaves the app.
+// Android's back button in the store app: true when there was a screen to go back to
+window.nirigBack = () => { if (app.className === 'start') return false; const h = $('.home', app); if (h) h.click(); else start(); return true; };
 addEventListener('popstate', () => { if (app.className === 'start') return; const h = $('.home', app); if (h) { history.pushState({ inside: true }, ''); h.click(); } else start(); });
 // Keyboard, for computers: Escape goes back, the arrows walk along the map, and Space or Enter does the one thing to do.
 document.addEventListener('keydown', (e) => {
