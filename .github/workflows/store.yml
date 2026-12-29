@@ -1,5 +1,5 @@
 name: Build the store apps
-# Builds the Android and iPhone apps, opens each one on a virtual phone and takes a picture.
+# Builds the Android app, opens it on a virtual phone and takes pictures. The iPhone app is in ios.yml.
 # The results are under Releases > "Test build". Nothing is sent to a store.
 on:
   workflow_dispatch:
@@ -45,27 +45,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-pictures, path: shots, if-no-files-found: ignore }
-  # Apple computers can take long to become free, so the Android files don't wait for this job.
-  ios:
-    runs-on: macos-26
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: npm ci && npm run sync
-        working-directory: store
-      - run: |
-          xcodebuild -version
-          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -30
-          test -d build/Build/Products/Debug-iphonesimulator/App.app
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build2 CODE_SIGNING_ALLOWED=NO build | tail -5
-        working-directory: store/ios/App
-      - name: Open the app on a virtual iPhone
-        run: bash store/try-ios.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: ios-pictures, path: shots, if-no-files-found: ignore }
   release:
     needs: android
     runs-on: ubuntu-latest
@@ -77,13 +56,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete test-build --yes --cleanup-tag || true
-          gh release create test-build all/* --prerelease --target "$GITHUB_SHA" --title "Test build" --notes "nirig-test.apk installs on an Android phone for testing. nirig-unsigned.aab is the Google Play file and must be signed first, see store/README.md. The pictures show the app on a virtual Android phone and iPhone."
-  iphone-picture:
-    needs: [release, ios]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { name: ios-pictures, path: all }
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload test-build all/* --clobber --repo "$GITHUB_REPOSITORY"
+          gh release create test-build all/* --prerelease --target "$GITHUB_SHA" --title "Test build" --notes "nirig-test.apk installs on an Android phone for testing. nirig-unsigned.aab is the Google Play file and must be signed first, see store/README.md. The pictures show the app on a virtual Android phone."

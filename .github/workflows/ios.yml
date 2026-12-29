@@ -1,0 +1,42 @@
+name: Build the iPhone app
+# Builds the iPhone app and opens it on a virtual iPhone. The picture is under Releases > "iPhone test".
+# GitHub is often short of Macs, so two kinds are tried. One success is enough.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['store/ios/**', 'store/try-ios.sh', '.github/workflows/ios.yml']
+permissions:
+  contents: write
+jobs:
+  ios:
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-26-intel, macos-26] }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run sync
+        working-directory: store
+      - name: Build for the virtual iPhone
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -30
+        working-directory: store/ios/App
+      - name: Open the app on a virtual iPhone
+        run: bash store/try-ios.sh
+      - name: Save the picture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create test-iphone --prerelease --target "$GITHUB_SHA" --title "iPhone test" --notes "The app on a virtual iPhone." || true
+          gh release upload test-iphone shots/*.png --clobber
+      - name: Build for a real iPhone, unsigned
+        run: |
+          set -o pipefail
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build2 CODE_SIGNING_ALLOWED=NO build | tail -5
+        working-directory: store/ios/App
