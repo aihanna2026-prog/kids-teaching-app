@@ -173,4 +173,6 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 await loadManifest(); start();
 window.__app = { store, map, unit, lesson, exam, album, parent, about, home, start, UNITS, stage: () => stage };
+// A new version is ready: show it at once, but only on the first screen, never in the middle of a lesson.
+if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (app.className === 'start') location.reload(); }, { once: true });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((r) => r.active.postMessage('sounds')).catch(() => {});
