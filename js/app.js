@@ -1,6 +1,6 @@
-import { UNITS, SAY, APP_NAME, cap, wordLine, LETTERS } from './content.js';
+import { allPhrases, UNITS, SAY, APP_NAME, cap, wordLine, LETTERS } from './content.js';
 import { store } from './store.js';
-import { loadManifest, say, sayLetter, unlock, fx, voiceInfo, hush } from './audio.js';
+import { loadManifest, prepare, say, sayLetter, unlock, fx, voiceInfo, hush } from './audio.js';
 import { $, $$, el, Stage, Gone, guide, handOn, handOver, stars, shuffle } from './lib.js';
 import { scene, landmark } from './scenes.js';
 import { camel, mother } from './camel.js';
@@ -76,8 +76,10 @@ function run(id, cls, body, after) {
   $('.guide', app).onclick = () => { st.arm(); quiet(st.repeat?.()); };
   body(st, $('.box', app)).then((r) => { if (st.alive) after(st, r); }).catch((e) => { if (st.alive && !(e instanceof Gone)) { console.error(e); map(); } });
 }
-function lesson(u, i, mode) { run(u.id, mode, (st, b) => ({ learn: letters, story, play })[mode](st, u, u.lessons[i], b), (st) => { const s = stars(st.misses); store.finishLesson(u.id, i, mode, s); reward({ s, u, back: () => unit(u, Math.min(i + 1, u.lessons.length)), line: SAY.done }); }); }
-function exam(u) { run(u.id, 'exam', (st, b) => test(st, testWords(u), b), (st, missed) => { const s = missed <= 1 ? 3 : missed <= 4 ? 2 : 1, isNew = !store.testStars(u.id); store.finishTest(u.id, s); reward({ s, u, sticker: true, back: () => map(), unlocked: isNew && u.letters, line: SAY.done }); }); }
+// Load the words of a lesson, and the sentences they are used in, before they are needed.
+const ahead = (ws) => { const w = new Set(ws.map(wordLine)); prepare([], allPhrases().filter((p) => p.kind === 'line' || w.has(p.text) || p.parts?.some((x) => w.has(x))).map((p) => p.text)); };
+function lesson(u, i, mode) { if (mode !== 'learn') ahead(u.lessons[i].words); run(u.id, mode, (st, b) => ({ learn: letters, story, play })[mode](st, u, u.lessons[i], b), (st) => { const s = stars(st.misses); store.finishLesson(u.id, i, mode, s); reward({ s, u, back: () => unit(u, Math.min(i + 1, u.lessons.length)), line: SAY.done }); }); }
+function exam(u) { const ws = testWords(u); if (!u.letters) ahead(ws); run(u.id, 'exam', (st, b) => test(st, ws, b), (st, missed) => { const s = missed <= 1 ? 3 : missed <= 4 ? 2 : 1, isNew = !store.testStars(u.id); store.finishTest(u.id, s); reward({ s, u, sticker: true, back: () => map(), unlocked: isNew && u.letters, line: SAY.done }); }); }
 function mix() { const w = mixWords(); run('numbers', 'exam', async (st, b) => { return test(st, w, b); }, (st, missed) => reward({ s: missed ? 2 : 3, u: UNITS[0], back: () => map(), line: SAY.done })); }
 
 function reward({ s, u, sticker, unlocked, back, line }) {

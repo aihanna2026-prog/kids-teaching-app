@@ -1,6 +1,7 @@
 // Voice clips, letter recordings and soft sound effects.
 import { clipName, allPhrases } from './content.js';
 import { store } from './store.js';
+const ready = new Map();
 let have = new Set(), letters = new Set(), ctx = null, current = null, token = 0;
 export const voiceInfo = { clips: 0, total: 0, letters: 0, browserVoice: false };
 const known = new Map(allPhrases().map((p) => [p.text, p]));
@@ -10,7 +11,10 @@ export async function loadManifest() {
   try {
     const m = await (await fetch('audio/manifest.json')).json();
     have = new Set(m.voice); letters = new Set(m.letters);
-    voiceInfo.clips = needed.filter((p) => have.has(p.file)).length; voiceInfo.letters = letters.size;
+    const count = () => { voiceInfo.clips = needed.filter((p) => have.has(p.file)).length; };
+    voiceInfo.letters = letters.size; count();
+    // A preview can keep all its clips in one file. Until that has arrived, the app shows the words in writing.
+    if (m.pack) fetch(m.pack).then((q) => q.json()).then((all) => { for (const [f, b64] of Object.entries(all)) { ready.set(`audio/voice/${f}.mp3`, URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'audio/mpeg' }))); have.add(f); } count(); }).catch(() => {});
   } catch { /* no clips yet */ }
 }
 // Until the clips exist, use a Somali voice if the browser has one (Microsoft Edge does).
@@ -22,20 +26,21 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export function hush() { token++; if (current) { current.pause(); current = null; } window.speechSynthesis?.cancel(); }
 
 // Fetch the sounds of a lesson before they are needed, so a tap is answered at once.
-const ready = new Map();
 const fetchSound = async (url) => { if (ready.has(url)) return; ready.set(url, url); try { const r = await fetch(url); if (r.ok) ready.set(url, URL.createObjectURL(await r.blob())); } catch { /* it loads when it is played */ } };
 export function prepare(ids, lines = []) {
   const files = lines.flatMap((t) => { const p = known.get(t); return !p ? [] : have.has(p.file) ? [p.file] : (p.parts || []).map(clipName); }).filter((f) => have.has(f));
   [...ids.filter((id) => letters.has(id)).map((id) => `audio/letters/${id}.mp3`), ...files.map((f) => `audio/voice/${f}.mp3`)].forEach(fetchSound);
 }
 const load = (url) => { const a = new Audio(ready.get(url) || url); a.preload = 'auto'; return a; };
-function playFile(clip) {
+// `early` ends the wait that many seconds before the clip does, to skip the silence at its end.
+function playFile(clip, early = 0) {
   return new Promise((done) => {
     const a = typeof clip === 'string' ? load(clip) : clip; current = a;
     a.preservesPitch = true; a.playbackRate = store.s.set.slow ? 0.82 : 1;
     const guard = setTimeout(done, 9000);
     const end = () => { clearTimeout(guard); done(); };
     a.onended = end; a.onerror = end; a.onpause = end;
+    if (early) a.onplaying = () => { const left = (a.duration - a.currentTime - early) / a.playbackRate; if (left > 0) setTimeout(end, left * 1000); };
     a.play().catch(end);
   });
 }
@@ -52,7 +57,7 @@ export async function say(text) {
   else if (parts?.every((x) => have.has(x))) {
     // load all the parts first, so there is no hole in the middle of the sentence
     const clips = parts.map((x) => load(`audio/voice/${x}.mp3`));
-    for (const a of clips) { await playFile(a); if (mine !== token) return false; }
+    for (const a of clips) { await playFile(a, a === clips.at(-1) ? 0 : 0.2); if (mine !== token) return false; }
   }
   else if (soVoice) await new Promise((r) => { const u = new SpeechSynthesisUtterance(text); u.voice = soVoice; u.lang = soVoice.lang; u.rate = store.s.set.slow ? 0.6 : 0.75; const g = setTimeout(r, 7000); u.onend = u.onerror = () => { clearTimeout(g); r(); }; speechSynthesis.speak(u); });
   else await wait(window.__fast ? 5 : 1000 + text.length * 60);
