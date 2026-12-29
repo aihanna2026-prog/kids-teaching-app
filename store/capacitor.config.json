@@ -1,0 +1,8 @@
+{
+  "appId": "app.nirig.kids",
+  "appName": "Nirig",
+  "webDir": "www",
+  "backgroundColor": "#F1F6F6",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}

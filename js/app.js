@@ -11,7 +11,8 @@ import { letters } from './letters.js';
 import { test, testWords, mixWords } from './test.js';
 
 const app = $('#app'); let stage = null;
-function screen(cls, html) { stage?.end(); app.className = cls; app.innerHTML = html; stage = new Stage(app); $$('[data-go]', app).forEach((b) => { b.onclick = () => { fx.tap(); ROUTES[b.dataset.go](); }; }); return stage; }
+const native = !!window.Capacitor?.isNativePlatform?.(); // inside the app from a store
+function screen(cls, html) { stage?.end(); app.className = cls; app.innerHTML = html; if (cls !== 'start' && !history.state?.inside) history.pushState({ inside: true }, ''); stage = new Stage(app); $$('[data-go]', app).forEach((b) => { b.onclick = () => { fx.tap(); ROUTES[b.dataset.go](); }; }); return stage; }
 const quiet = (p) => p?.catch?.((e) => { if (!(e instanceof Gone)) console.error(e); });
 const homeBtn = '<button class="round home" data-go="map" aria-label="Guriga">' + icon('home') + '</button>';
 const three = (n) => [1, 2, 3].map((i) => STAR(i <= n)).join('');
@@ -122,7 +123,7 @@ let offer = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; $('#install')?.removeAttribute('hidden'); });
 addEventListener('appinstalled', () => { offer = null; $('#install')?.setAttribute('hidden', ''); });
 const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const installPanel = () => (installed() ? '' : `<section class="panel guide-in"><h3>Put it on your home screen</h3><p>It then opens like any other app and works without internet.</p>
+const installPanel = () => (native || installed() ? '' : `<section class="panel guide-in"><h3>Put it on your home screen</h3><p>It then opens like any other app and works without internet.</p>
   <button class="solid" id="install" ${offer ? '' : 'hidden'}>Install now</button>
   <dl><dt>iPhone or iPad</dt><dd>Open this page in Safari, tap Share, then “Add to Home Screen”.</dd><dt>Android</dt><dd>Open this page in Chrome, tap the ⋮ menu, then “Install app” or “Add to Home screen”.</dd><dt>Computer</dt><dd>In Chrome or Edge, press the install icon at the right end of the address bar.</dd></dl></section>`);
 const wireInstall = () => { const b = $('#install'); if (b) b.onclick = async () => { const o = offer; if (!o) return; offer = null; o.prompt(); const r = await o.userChoice; if (r.outcome === 'accepted') b.hidden = true; }; };
@@ -136,7 +137,7 @@ function about() {
       <p>The 26 letters of the Somali alphabet and ${words} everyday words, in ${lessons} short lessons and ${UNITS.length} tests. Children learn to understand spoken words, recognise letters and written words, and use a word in a simple sentence such as “Kani waa libaax” (This is a lion).</p></section>
     <section class="panel"><h3>How it works</h3><ol><li><b>Letters first.</b> The child sees and hears a letter, then finds it.</li><li><b>Then the child chooses.</b> Sheeko is a story to take part in. Ciyaar is a game, and it's different in every place.</li><li><b>A small test</b> opens the next place. Wrong answers are never punished, and the child can always try again.</li></ol><p>One lesson a day is enough. A lesson each day keeps the streak, and every third day earns a hint for the tests.</p></section>
     ${installPanel()}
-    <section class="panel"><h3>Privacy</h3><p>There is no account, no advertising and no tracking. The app never asks for a name, a photo or the microphone. Progress is saved only on this device, so it doesn't move to another one, and clearing the browser's data deletes it. The company that hosts the website can see visitors' internet addresses, as with any website.</p></section>
+    <section class="panel"><h3>Privacy</h3><p>There is no account, no advertising and no tracking. The app never asks for a name, a photo or the microphone. Progress is saved only on this device, so it doesn't move to another one, and clearing the browser's data deletes it.${native ? '' : " The company that hosts the website can see visitors' internet addresses, as with any website."}</p></section>
     <section class="panel"><h3>Settings and progress</h3><p>Start the app and tap the person icon at the top right. A small sum keeps children out.</p></section></div>`);
   wireInstall();
 }
@@ -161,6 +162,8 @@ function parent() {
 }
 
 const ROUTES = { map: () => map(), album, gate, about, start };
+// The back button of a phone or browser goes one screen back. On the first screen it leaves the app.
+addEventListener('popstate', () => { if (app.className === 'start') return; const h = $('.home', app); if (h) { history.pushState({ inside: true }, ''); h.click(); } else start(); });
 // Keyboard, for computers: Escape goes back, the arrows walk along the map, and Space or Enter does the one thing to do.
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { $('.home', app)?.click(); return; }
@@ -175,4 +178,4 @@ await loadManifest(); start();
 window.__app = { store, map, unit, lesson, exam, album, parent, about, home, start, UNITS, stage: () => stage };
 // A new version is ready: show it at once, but only on the first screen, never in the middle of a lesson.
 if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (app.className === 'start') location.reload(); }, { once: true });
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((r) => r.active.postMessage('sounds')).catch(() => {});
+if (!native && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((r) => r.active.postMessage('sounds')).catch(() => {});
