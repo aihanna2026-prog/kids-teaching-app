@@ -8,7 +8,7 @@ on:
     paths: ['store/**', '.github/workflows/store.yml']
 permissions:
   contents: write
-concurrency: store
+concurrency: { group: store, cancel-in-progress: true }
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -45,6 +45,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-pictures, path: shots, if-no-files-found: ignore }
+  # Apple computers can take long to become free, so the Android files don't wait for this job.
   ios:
     runs-on: macos-26
     timeout-minutes: 40
@@ -66,8 +67,7 @@ jobs:
         if: always()
         with: { name: ios-pictures, path: shots, if-no-files-found: ignore }
   release:
-    needs: [android, ios]
-    if: always() && needs.android.result == 'success'
+    needs: android
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -78,3 +78,12 @@ jobs:
         run: |
           gh release delete test-build --yes --cleanup-tag || true
           gh release create test-build all/* --prerelease --target "$GITHUB_SHA" --title "Test build" --notes "nirig-test.apk installs on an Android phone for testing. nirig-unsigned.aab is the Google Play file and must be signed first, see store/README.md. The pictures show the app on a virtual Android phone and iPhone."
+  iphone-picture:
+    needs: [release, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: ios-pictures, path: all }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload test-build all/* --clobber --repo "$GITHUB_REPOSITORY"
