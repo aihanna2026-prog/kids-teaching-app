@@ -1,6 +1,6 @@
 // Keeps the whole app on the device after the first visit.
 // Change VERSION whenever any file changes, so installed apps pick up the update.
-const VERSION = 'v13';
+const VERSION = 'v14';
 const SHELL = `nirig-shell-${VERSION}`, SOUND = 'nirig-sound';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'fonts/quicksand.woff2', 'audio/manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png',
   ...['app', 'content', 'stories', 'store', 'audio', 'lib', 'camel', 'people', 'bodyfig', 'art', 'icons', 'scenes', 'story', 'tale', 'chapters', 'letters', 'games', 'test'].map((f) => `js/${f}.js`)];

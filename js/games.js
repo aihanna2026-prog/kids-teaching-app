@@ -12,6 +12,8 @@ const once = (st, node) => new Promise((res, rej) => { st.cleanups.push(() => re
 // ---- 2. Animals: hide and seek --------------------------------------------------
 const BUSH = '<svg viewBox="0 0 120 80"><path d="M6 78 C-4 50 18 38 28 44 C30 16 62 10 70 32 C88 16 114 34 106 54 C118 60 118 72 114 78Z" fill="#7FB98A"/><path d="M20 78 C16 62 32 54 42 62 C50 46 74 50 76 64 C90 58 100 68 98 78Z" fill="#69A777"/></svg>';
 const HILLROCK = '<svg viewBox="0 0 120 80"><path d="M4 78 Q10 30 42 28 Q60 12 84 32 Q112 40 116 78Z" fill="#CDB79A"/><path d="M42 28 Q60 12 84 32 Q66 34 60 50 Q50 36 42 28Z" fill="#DFCDB4"/></svg>';
+// These two would sit too low behind the bush to be seen.
+const LIFT = { kalluun: 'lift', yaxaas: 'lift headup' }; // the crocodile picture has its head at the bottom
 async function seek(st, u, l, box) {
   const ws = l.words, tick = steps(st, ws.length * 2);
   box.innerHTML = '<div class="hides"></div><div class="pen"></div>';
@@ -21,7 +23,7 @@ async function seek(st, u, l, box) {
     for (const w of round ? shuffle(ws) : ws) {
       const opts = shuffle([w, ...others(ws, w, round ? 4 : 2)]);
       area.className = `hides n${opts.length}`;
-      const items = opts.map((x, i) => ({ w: x, node: el(`<button class="hide" style="--d:${i * .35}s"><span class="who">${pic(x.id)}</span><span class="front">${i % 2 ? HILLROCK : BUSH}</span></button>`) }));
+      const items = opts.map((x, i) => ({ w: x, node: el(`<button class="hide" style="--d:${i * .35}s"><span class="who ${LIFT[x.id] || ''}">${pic(x.id)}</span><span class="front">${i % 2 ? HILLROCK : BUSH}</span></button>`) }));
       area.replaceChildren(...items.map((x) => x.node));
       const ask = () => st.question(u.ask(w), w.so); go(st.ask(ask));
       const peek = async (x) => { x.node.classList.add('peek'); setTimeout(() => x.node.classList.remove('peek'), 1500); };

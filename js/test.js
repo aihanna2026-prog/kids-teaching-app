@@ -25,10 +25,9 @@ export async function test(st, words, box, pool5) {
     const hear = () => (canHear(wordLine(w.word)) ? st.name(w.word) : st.letter(w));
     if (isL) { const b = el(`<button class="again" aria-label="Ku celi">${icon('sound')}</button>`); const row = el('<div class="asked"></div>'); $('.sent', q).replaceWith(row); row.append(b, sent0); b.onclick = () => { if (slot.classList.contains('filled')) return; st.arm(); st.turn++; hear().catch(() => {}); }; }
     const ask = async () => { if (first) { await st.say(SAY.test); first = false; } else st.caption('?'); await hear(); };
-    // In the test the picture is the question, so only letters hear the word first.
-    const quiet = async () => { await st.say(SAY.test); first = false; };
-    st.ask(isL ? ask : (first ? quiet : async () => { st.caption('?'); })).catch(() => {});
-    st.repeat = isL ? ask : quiet;
+    // Nirig says what to do once, at the start. After that he only begins the sentence, "Tani waa", and the child ends it.
+    const begin = async () => { if (first) { await st.say(SAY.test); first = false; await st.sleep(250); } st.caption(`${u.frame(w)} …`); await st.speakLine(u.frame(w)); };
+    st.ask(isL ? ask : begin).catch(() => {});
     hint.disabled = store.s.hints < 1;
     // the move is shown at once on the first question, and later only when nothing happens
     let noHand = handCarry(st, items.map((x) => x.node), slot, n ? 6000 : 300);

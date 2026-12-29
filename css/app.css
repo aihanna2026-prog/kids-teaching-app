@@ -131,6 +131,7 @@ svg{display:block}em{font-style:normal}
 .hide .who{position:absolute;left:19%;width:62%;aspect-ratio:1;bottom:22%;transform:translateY(34%);animation:peek 3.4s ease-in-out infinite;animation-delay:var(--d);transition:transform .35s}
 .hide .front{position:absolute;inset:auto 0 0}.hide.peek .who,.hide.out .who{animation:none;transform:translateY(-22%)}
 @keyframes peek{50%{transform:translateY(12%)}}
+.hide .lift{bottom:38%}.hide .headup{bottom:34%}.hide .headup svg{transform:scaleY(-1)}.hide.out .headup svg{transform:none}
 .pen{min-height:76px;height:11vh;display:flex;gap:6px;align-items:center;justify-content:center;padding:0 22px;border-radius:26px;background:rgba(255,255,255,.72);min-width:260px;border-bottom:7px solid #C99A5B}.penned{width:min(13vw,9vh);aspect-ratio:1}
 .n3 .hide{width:clamp(110px,min(41vw,25vh),250px)}
 /* 3 weave */
