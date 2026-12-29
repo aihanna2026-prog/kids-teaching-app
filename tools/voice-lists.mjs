@@ -1,7 +1,7 @@
 // For any voice that gives one long recording: a person reading aloud, or a website that makes speech.
 //
-//   node tools/voice-lists.mjs write FOLDER [--max 1000]     writes numbered lists of the lines that still need a clip
-//   node tools/voice-lists.mjs cut FOLDER/01-words.json recording.mp3     cuts the recording of that list into clips
+//   node tools/voice-lists.mjs write FOLDER [--max 2000]     writes numbered lists of the lines that still need a clip
+//   node tools/voice-lists.mjs cut FOLDER/01-lines.json recording.mp3     cuts the recording of that list into clips
 //
 // Read each list from top to bottom with a pause of about 1.5 seconds after every line.
 // The .json beside each list remembers which line is which, so keep the two together. Needs ffmpeg to cut.
@@ -12,17 +12,18 @@ import { allPhrases } from '../js/content.js';
 import { split, cutClip } from './cut.mjs';
 import { writeManifest } from './make-voice.mjs';
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../audio/voice'), [, , job, where, rec] = process.argv;
-const NAMES = { word: 'words', opener: 'openers', line: 'instructions', story: 'stories', sentence: 'sentences' };
+// the short lines come first, so the smaller recording is also the test
+const GROUPS = { lines: ['opener', 'line', 'story', 'sentence'], words: ['word'] };
 
 if (job === 'write' && where) {
-  const i = process.argv.indexOf('--max'), max = i > 0 ? +process.argv[i + 1] : 1000; if (!(max > 0)) { console.error('--max needs a number.'); process.exit(1); }
+  const i = process.argv.indexOf('--max'), max = i > 0 ? +process.argv[i + 1] : 2000; if (!(max > 0)) { console.error('--max needs a number.'); process.exit(1); }
   const need = allPhrases().filter((p) => !p.parts && !fs.existsSync(path.join(dir, `${p.file}.mp3`)));
   fs.mkdirSync(where, { recursive: true }); let n = 0, total = 0;
-  for (const kind of Object.keys(NAMES)) {
+  for (const [group, kinds] of Object.entries(GROUPS)) {
     const lists = []; let size = Infinity;
-    for (const p of need.filter((x) => x.kind === kind)) { if (size + p.text.length + 2 > max) { lists.push([]); size = 0; } lists.at(-1).push(p); size += p.text.length + 2; }
+    for (const p of need.filter((x) => kinds.includes(x.kind))) { if (size + p.text.length + 2 > max) { lists.push([]); size = 0; } lists.at(-1).push(p); size += p.text.length + 2; }
     for (const list of lists) {
-      const base = path.join(where, `${String(++n).padStart(2, '0')}-${NAMES[kind]}`), text = list.map((p) => (/[.!?]$/.test(p.text) ? p.text : `${p.text}.`)).join('\n\n');
+      const base = path.join(where, `${String(++n).padStart(2, '0')}-${group}`), text = list.map((p) => (/[.!?]$/.test(p.text) ? p.text : `${p.text}.`)).join('\n\n');
       fs.writeFileSync(`${base}.txt`, `${text}\n`); fs.writeFileSync(`${base}.json`, JSON.stringify(list.map(({ text, file }) => ({ text, file })), null, 1)); total += text.length;
       console.log(`${path.basename(base)}: ${list.length} lines, ${text.length} characters`);
     }
@@ -37,4 +38,4 @@ if (job === 'write' && where) {
     console.log(parts.map(([a, b], i) => `${a.toFixed(1)}-${b.toFixed(1)}s  ${list[i].text}`).join('\n'));
   } catch (e) { console.error(e.message); process.exit(1); }
   await writeManifest();
-} else { console.error('Use: write FOLDER [--max 1000]   or   cut LIST.json RECORDING'); process.exit(1); }
+} else { console.error('Use: write FOLDER [--max 2000]   or   cut LIST.json RECORDING'); process.exit(1); }

@@ -119,7 +119,7 @@ export async function chapter(st, unit, lesson, box) {
   }
   if (plan.build) { const all = [...cast.querySelectorAll('.built')]; all.forEach((n) => act(n, 'hopping', 420).catch(() => {})); fx.win(); await st.sleep(500); }
   if (plan.mother) { await move(80, 1500); keep.add(add(mother(), 60, 0, 54, 'mama')); await st.sleep(60); put($('.mama', cast), -11, 0); await st.sleep(800); }
-  const last = plan.end.slice(0, plan.end.indexOf(':'));
-  if (!/^[N*]$/.test(last) && !has[last]?.isConnected) { quiet(); [...cast.children].filter((n) => !keep.has(n)).forEach((n) => n.classList.add('fadeout')); await st.sleep(400); }
-  st.confetti(30); fx.win(); await line(plan.end, null, null); st.progress(1); await st.sleep(900); S.close();
+  const last = plan.end?.slice(0, plan.end.indexOf(':'));
+  if (last && !/^[N*]$/.test(last) && !has[last]?.isConnected) { quiet(); [...cast.children].filter((n) => !keep.has(n)).forEach((n) => n.classList.add('fadeout')); await st.sleep(400); }
+  st.confetti(30); fx.win(); if (plan.end) await line(plan.end, null, null); else { quiet(); await act(N, 'hopping', 420); await st.sleep(600); } st.progress(1); await st.sleep(900); S.close();
 }

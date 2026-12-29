@@ -51,7 +51,7 @@ export async function test(st, words, box, pool5) {
         draggable(x.node, { zone: () => [slot, $('.sent', q)], onDrop: () => place(x) });
       });
       slot.onclick = () => { if (sel) place(sel); };
-      hint.onclick = () => { const bad = items.filter((x) => x.w.id !== w.id && !x.node.classList.contains('gone')); if (locked || bad.length < 2 || !store.useHint()) return; const b = bad[Math.floor(Math.random() * bad.length)]; b.node.classList.add('gone'); b.node.onclick = null; if (sel === b) sel = null; $('b', hint).textContent = store.s.hints; hint.disabled = true; fx.pop(); st.cheer(); st.turn++; st.say(SAY.hint).catch(() => {}); };
+      hint.onclick = () => { const bad = items.filter((x) => x.w.id !== w.id && !x.node.classList.contains('gone')); if (locked || bad.length < 2 || !store.useHint()) return; const b = bad[Math.floor(Math.random() * bad.length)]; b.node.classList.add('gone'); b.node.onclick = null; if (sel === b) sel = null; $('b', hint).textContent = store.s.hints; hint.disabled = true; fx.pop(); st.cheer(); st.turn++; };
     });
     if (wrong) missed++; st.progress((n + 1) / words.length);
   }

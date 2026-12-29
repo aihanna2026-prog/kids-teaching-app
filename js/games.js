@@ -16,7 +16,6 @@ async function seek(st, u, l, box) {
   const ws = l.words, tick = steps(st, ws.length * 2);
   box.innerHTML = '<div class="hides"></div><div class="pen"></div>';
   const area = $('.hides', box), pen = $('.pen', box);
-  await st.say(u.how);
   for (let round = 0; round < 2; round++) {
     pen.innerHTML = '';
     for (const w of round ? shuffle(ws) : ws) {
@@ -39,7 +38,6 @@ async function weave(st, u, l, box) {
   const ws = l.words, mixes = ws.filter((w) => w.mix), tick = steps(st, ws.length * 2 + mixes.length);
   box.innerHTML = '<div class="loom"><div class="rug"></div></div><div class="pots"></div>';
   const rug = $('.rug', box), pots = $('.pots', box);
-  await st.say(u.how);
   const potNode = (w) => el(`<button class="pot ${w.color ? '' : 'motif'}">${pic(w.id)}</button>`);
   const mixIt = async (w) => {
     const [a, b] = w.mix.map((id) => ALL_WORDS.get(id));
@@ -70,7 +68,6 @@ async function doors(st, u, l, box) {
   const items = ws.map((w, i) => ({ w, node: el(`<button class="house h${i}"><span class="roof"></span><span class="room">${pic(w.id)}</span><span class="door"><i></i></span><em></em></button>`) }));
   street.append(...items.map((x) => x.node));
   st.glow = () => items.find((x) => !x.node.classList.contains('open'))?.node.classList.add('glow');
-  go(st.ask(() => st.say(u.how)));
   await new Promise((res, rej) => {
     st.cleanups.push(() => rej(new Gone())); let left = items.length, busy = false, noHand = handOn(st, items[0].node);
     items.forEach((x) => { x.node.onclick = async () => { if (busy || !st.alive) return; busy = true; noHand(); st.arm(); x.node.classList.remove('glow'); st.turn++; try {
@@ -98,7 +95,6 @@ async function market(st, u, l, box) {
   const client = $('.client', box), goods = $('.goods', box);
   const items = shuffle(ws).map((w) => ({ w, node: el(`<button class="good">${pic(w.id)}</button>`) }));
   goods.append(...items.map((x) => x.node));
-  await st.say(u.how);
   const serve = async (who, wants, line) => {
     client.innerHTML = `<div class="person in">${pic(who)}</div><div class="order">${wants.map((w) => `<span class="want" data-id="${w.id}"></span>`).join('')}</div>`;
     await st.sleep(500); let left = [...wants];
@@ -127,7 +123,6 @@ async function market(st, u, l, box) {
 // ---- 6. Numbers: count dates into the basket ------------------------------------------
 async function count(st, u, l, box) {
   const ws = l.words, all = u.words, tick = steps(st, ws.length + 3);
-  await st.say(u.how);
   for (const w of ws) {
     const start = w.n > 10 ? 10 : 0; let n = start;
     box.innerHTML = `<div class="tally"><b>${w.n}</b></div><div class="basket">${Array.from({ length: Math.ceil(w.n / 10) * 10 }, () => '<i></i>').join('')}</div><div class="datebar"><button class="datepile" aria-label="timir">${datePic().repeat(6)}</button><button class="ok" aria-label="✓"><svg viewBox="0 0 100 100"><path d="M20 54 L42 76 L82 28"/></svg></button></div>`;
@@ -161,7 +156,6 @@ async function wash(st, u, l, box) {
   const pos = (e) => { const m = svg.getScreenCTM().inverse(); return [e.clientX * m.a + m.e, e.clientY * m.d + m.f]; };
   const near = (x, y) => { let best = null, bd = 1e9; ws.forEach((w) => { const [a, b, r] = SPOTS[w.id]; const d = Math.hypot(a - x, b - y) / Math.max(r, 26); if (d < bd) { bd = d; best = w; } }); return bd < 1.35 ? best : null; };
   const bubble = (x, y) => { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', x + (Math.random() - .5) * 46); c.setAttribute('cy', y + (Math.random() - .5) * 46); c.setAttribute('r', 5 + Math.random() * 11); foam.append(c); setTimeout(() => c.remove(), 1300); };
-  await st.say(u.how);
   for (const w of ws) {
     const ask = () => st.question(u.ask(w), w.def); const m = $(`.mud[data-id="${w.id}"]`, svg);
     st.glow = () => m.classList.add('glowmud'); go(st.ask(ask));
@@ -193,7 +187,6 @@ async function torch(st, u, l, box) {
   const r0 = room.getBoundingClientRect(); light(r0.width / 2, r0.height / 2);
   const follow = (e) => { const r = room.getBoundingClientRect(); light(e.clientX - r.left, e.clientY - r.top); };
   room.onpointerdown = follow; room.onpointermove = follow;
-  await st.say(u.how);
   for (let round = 0; round < 2; round++) {
     const ps = shuffle(spots); const items = ws.map((w, i) => ({ w, node: el(`<button class="thing" style="left:${ps[i][0]}%;top:${ps[i][1]}%">${pic(w.id)}</button>`) }));
     things.replaceChildren(...items.map((x) => x.node));
@@ -210,7 +203,6 @@ async function line(st, u, l, box) {
   const ws = l.words, tick = steps(st, ws.length * 2);
   box.innerHTML = '<div class="rope"><svg class="cord" viewBox="0 0 1000 60" preserveAspectRatio="none"><path d="M0 14 Q500 62 1000 14"/></svg><div class="pegs"></div></div><div class="case"><div class="inside"></div></div>';
   const pegs = $('.pegs', box), inside = $('.inside', box);
-  await st.say(u.how);
   for (let round = 0; round < 2; round++) {
     inside.innerHTML = '';
     for (const w of round ? shuffle(ws) : ws) {
@@ -236,7 +228,6 @@ async function world(st, u, l, box) {
     if (id === 'habeen' || id === 'dayax') globe.classList.add('night'); if (id === 'maalin' || id === 'qorrax') globe.classList.remove('night');
     if (id === 'hillaac') { globe.classList.add('flash'); setTimeout(() => globe.classList.remove('flash'), 900); } if (id === 'dabayl') { globe.classList.add('windy'); setTimeout(() => globe.classList.remove('windy'), 3500); }
   };
-  await st.say(u.how);
   for (let round = 0; round < 2; round++) for (const w of round ? shuffle(ws) : ws) {
     const items = shuffle([w, ...others(ws, w, round ? 3 : 1)]).map((x, i) => ({ w: x, node: el(`<button class="orb" style="animation-delay:${-i * .7}s">${pic(x.id)}</button>`) }));
     orbs.replaceChildren(...items.map((x) => x.node));

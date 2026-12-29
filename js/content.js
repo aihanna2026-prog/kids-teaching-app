@@ -53,12 +53,11 @@ const lesson = (words, end) => ({ words, end });
 export const UNITS = [
   {
     id: 'letters', so: 'Xarfaha', en: 'Letters', place: 'Lamadegaanka', letters: true,
-    lessons: [[0, 5], [5, 10], [10, 15], [15, 20], [20, 26]].map(([a, b], i) => lesson(LETTERS.slice(a, b),
-      ['Waa sax!', 'Shaqo fiican!', 'Aad baad u fiican tahay!', 'Nirig wuu farxay!', 'Xarfihii oo dhan baan barannay!'][i])),
+    lessons: [[0, 5], [5, 10], [10, 15], [15, 20], [20, 26]].map(([a, b]) => lesson(LETTERS.slice(a, b), 'Hagaag!')),
     frame: null,
   },
   {
-    id: 'animals', so: 'Xayawaanka', en: 'Animals', place: 'Reer guuraaga', game: 'seek', how: 'Xayawaanku way dhuumanayaan!',
+    id: 'animals', so: 'Xayawaanka', en: 'Animals', place: 'Reer guuraaga', game: 'seek',
     frame: kani, ask: (w) => `Raadi ${w.so}!`,
     lessons: [
       lesson([W('geel', 'geel', 'camel'), W('sac', 'sac', 'cow'), W('ri', 'ri', 'goat', 'f'), W('dameer', 'dameer', 'donkey'), W('faras', 'faras', 'horse')]),
@@ -68,8 +67,8 @@ export const UNITS = [
     ],
   },
   {
-    id: 'colors', so: 'Midabada', en: 'Colors', place: 'Teendhada dharka', game: 'weave', how: 'Aan samayno roog!',
-    frame: (w) => (w.color ? 'Midabkani waa' : kani(w)), ask: (w) => `Keen ${w.so}!`,
+    id: 'colors', so: 'Midabada', en: 'Colors', place: 'Teendhada dharka', game: 'weave',
+    frame: (w) => (w.color ? 'Midabkani waa' : kani(w)), ask: (w) => `Raadi ${w.so}!`,
     lessons: [
       lesson([{ ...W('casaan', 'casaan', 'red'), color: '#D9534F' }, { ...W('buluug', 'buluug', 'blue'), color: '#4A8FC7' }, { ...W('jaalle', 'jaalle', 'yellow'), color: '#F2C744' }, { ...W('cagaar', 'cagaar', 'green'), color: '#5FA86B', mix: ['buluug', 'jaalle'] }, { ...W('madow', 'madow', 'black'), color: '#2E3338' }]),
       lesson([{ ...W('caddaan', 'caddaan', 'white'), color: '#FFFFFF' }, { ...W('oranji', 'oranji', 'orange'), color: '#EE9440', mix: ['casaan', 'jaalle'] }, { ...W('bunni', 'bunni', 'brown'), color: '#95694A', mix: ['casaan', 'cagaar'] }, { ...W('basali', 'basali', 'pink'), color: '#EFA0B4', mix: ['casaan', 'caddaan'] }, { ...W('dambasi', 'dambasi', 'grey'), color: '#9BA5AB', mix: ['madow', 'caddaan'] }]),
@@ -78,7 +77,7 @@ export const UNITS = [
     ],
   },
   {
-    id: 'family', so: 'Qoyska', en: 'Family', place: 'Guriga qoyska', game: 'doors', how: 'Albaabka garaac!',
+    id: 'family', so: 'Qoyska', en: 'Family', place: 'Guriga qoyska', game: 'doors',
     frame: kani, ask: (w, gift) => `${w.def} sii ${gift}!`,
     lessons: [
       lesson([W('hooyo', 'hooyo', 'mother', 'f', 'Hooyo'), W('aabbe', 'aabbe', 'father', 'm', 'Aabbe'), W('walaal', 'walaal', 'brother', 'm', 'Walaalka'), W('gabar', 'gabar', 'girl', 'f', 'Gabadha'), W('wiil', 'wiil', 'boy', 'm', 'Wiilka')]),
@@ -88,7 +87,7 @@ export const UNITS = [
     ],
   },
   {
-    id: 'food', so: 'Cuntada', en: 'Food', place: 'Suuqa', game: 'market', how: 'Suuqa ku soo dhowow!',
+    id: 'food', so: 'Cuntada', en: 'Food', place: 'Suuqa', game: 'market',
     frame: () => 'Waxaan rabaa', ask: (w) => `Waxaan rabaa ${w.so}.`,
     lessons: [
       lesson([W('biyo', 'biyo', 'water', 'p'), W('caano', 'caano', 'milk', 'p'), W('rooti', 'rooti', 'bread'), W('bariis', 'bariis', 'rice'), W('hilib', 'hilib', 'meat')]),
@@ -98,7 +97,7 @@ export const UNITS = [
     ],
   },
   {
-    id: 'numbers', so: 'Tirooyinka', en: 'Numbers', place: 'Ceelka', game: 'count', how: 'Aan tirinno timirta!',
+    id: 'numbers', so: 'Tirooyinka', en: 'Numbers', place: 'Ceelka', game: 'count',
     frame: () => 'Tiradani waa', ask: (w) => `Tiri ilaa ${w.so}!`,
     lessons: [
       ['kow', 'laba', 'saddex', 'afar', 'shan'],
@@ -110,7 +109,7 @@ export const UNITS = [
     )),
   },
   {
-    id: 'body', so: 'Jirka', en: 'Body', place: 'Webiga', game: 'wash', how: 'Aan maydhanno!',
+    id: 'body', so: 'Jirka', en: 'Body', place: 'Webiga', game: 'wash',
     frame: kani, ask: (w) => (w.id === 'wadne' ? 'Wadnaha taabo!' : `${w.def} dhaq!`),
     lessons: [
       lesson([W('madax', 'madax', 'head', 'm', 'Madaxa'), W('il', 'il', 'eye', 'f', 'Isha'), W('dheg', 'dheg', 'ear', 'f', 'Dhegta'), W('san', 'san', 'nose', 'm', 'Sanka'), W('af', 'af', 'mouth', 'm', 'Afka')]),
@@ -120,7 +119,7 @@ export const UNITS = [
     ],
   },
   {
-    id: 'home', so: 'Guriga', en: 'Home', place: 'Magaalada', game: 'torch', how: 'Nalkii baa damay!',
+    id: 'home', so: 'Guriga', en: 'Home', place: 'Magaalada', game: 'torch',
     frame: () => 'Waxaan arkaa', ask: (w) => `Raadi ${w.so}!`,
     lessons: [
       lesson([W('guri', 'guri', 'house'), W('albaab', 'albaab', 'door'), W('daaqad', 'daaqad', 'window', 'f'), W('kursi', 'kursi', 'chair'), W('miis', 'miis', 'table')]),
@@ -130,8 +129,8 @@ export const UNITS = [
     ],
   },
   {
-    id: 'clothes', so: 'Dharka', en: 'Clothes', place: 'Dukaanka dharka', game: 'line', how: 'Dharka ururi!',
-    frame: () => 'Waxaan haystaa', ask: (w) => `Soo qaado ${w.so}!`,
+    id: 'clothes', so: 'Dharka', en: 'Clothes', place: 'Dukaanka dharka', game: 'line',
+    frame: () => 'Waxaan haystaa', ask: (w) => `Raadi ${w.so}!`,
     lessons: [
       lesson([W('shaati', 'shaati', 'shirt'), W('surwaal', 'surwaal', 'trousers'), W('kabo', 'kabo', 'shoes', 'p'), W('koofiyad', 'koofiyad', 'hat', 'f'), W('sigisaan', 'sigisaan', 'socks')]),
       lesson([W('goonno', 'goonno', 'skirt', 'f'), W('dirac', 'dirac', 'dirac dress'), W('guntiino', 'guntiino', 'guntiino wrap', 'f'), W('macawis', 'macawis', 'sarong', 'f'), W('garbasaar', 'garbasaar', 'shawl', 'f')]),
@@ -140,8 +139,8 @@ export const UNITS = [
     ],
   },
   {
-    id: 'nature', so: 'Dabeecadda', en: 'Weather and nature', place: 'Buuraha iyo badda', game: 'world', how: 'Aan samayno adduun!',
-    frame: () => 'Waxaan arkaa', ask: (w) => `Samee ${w.so}!`,
+    id: 'nature', so: 'Dabeecadda', en: 'Weather and nature', place: 'Buuraha iyo badda', game: 'world',
+    frame: () => 'Waxaan arkaa', ask: (w) => `Raadi ${w.so}!`,
     lessons: [
       lesson([W('qorrax', 'qorrax', 'sun', 'f'), W('dayax', 'dayax', 'moon'), W('daruur', 'daruur', 'cloud', 'f'), W('roob', 'roob', 'rain'), W('dabayl', 'dabayl', 'wind', 'f')]),
       lesson([W('geed', 'geed', 'tree'), W('ubax', 'ubax', 'flower'), W('caws', 'caws', 'grass'), W('caleen', 'caleen', 'leaf', 'f'), W('dhagax', 'dhagax', 'stone')]),
@@ -158,33 +157,23 @@ UNITS.forEach((u, ui) => {
 });
 
 // ---------------------------------------------------------------- Shared lines
+// Few and short on purpose: the hand shows what to do, and the voice is kept for the words being learned.
 export const SAY = {
-  hello: 'Kaalay! Nirig baa ku sugaya.',
-  map: 'Taabo meesha iftiimaysa!',
-  pick: 'Sheeko mise ciyaar?',
+  welcome: 'Soo dhowow!',
   retry: 'Mar kale isku day!',
   test: 'Buuxi meesha bannaan!',
-  testDone: 'Meel cusub baa furantay!',
-  lessonDone: 'Waad dhammaysay casharka!',
-  hint: 'Nirig baa ku caawinaya.',
-  streak: 'Tilmaan bilaash ah baad heshay!',
-  welcome: 'Soo dhowow!',
-  soon: 'Dhowaan!',
-  mix: 'Aan soo celinno!',
-  find: 'Raadi xarafka!',
-  unlock: 'Sheekooyinka iyo ciyaaraha waa la furay!',
+  find: 'Raadi',
+  done: 'Hagaag!',
+  home: 'Hooyo, waan imid!',
 };
 // The first story: Nirig looks for his mother
 export const TALE = {
-  sleep: 'Nirig wuu hurdaa.', wake: 'Taabo Nirig!', where: 'Hooyo, xaggee joogtaa?', follow: 'Raadka raac!', mum: 'Hooyo?', no: 'Hooyadaa ma ihi!',
-  cowNo: 'Muu! Hooyadaa ma ihi!', scarf: 'Yaa dharkayga cunaya?', pull: 'Soo jiid!', goatNo: 'Mee! Hooyadaa ma ihi!', hungry: 'Waan gaajaysnahay!',
-  ears: 'Dhego dhaadheer baan arkaa!', loud: 'Hii-hoo! Hii-hoo!',
-  rock: 'Dhagax weyn baa jidka yaal.', call: 'Saaxiibbada u yeer!', callCow: 'Sac, kaalay!', callGoat: 'Ri, kaalay!', callDonkey: 'Dameer, kaalay!', push: 'Riix! Riix!',
-  horseWho: 'Yaa i toosiyay?', ride: 'Aan tagno!', run: 'Orod, faras, orod!',
-  hill: 'Waa buur weyn!', moved: 'Buurtu way dhaqaaqday!', notHill: 'Buur ma aha! Waa geel!', mumYes: 'Hooyo!', breakfast: 'Quraac baan kuu keenay!', love: 'Waan ku jeclahay, hooyo!',
+  mum: 'Hooyo?', no: 'Maya!', come: 'Kaalay!', pull: 'Soo jiid!', push: 'Riix! Riix!',
+  callCow: 'Sac, kaalay!', callGoat: 'Ri, kaalay!', callDonkey: 'Dameer, kaalay!',
+  ride: 'Aan tagno!', run: 'Orod!', mumYes: 'Hooyo!', love: 'Waan ku jeclahay!',
 };
 export const iAm = (word) => `Anigu waxaan ahay ${word}.`;
-export const PRAISE = ['Waa sax!', 'Aad baad u fiican tahay!', 'Shaqo fiican!', 'Hagaag!'];
+export const PRAISE = ['Waa sax!', 'Hagaag!'];
 
 export const GIFTS = [['ubax', 'ubax'], ['buug', 'buug'], ['biyo', 'biyo'], ['timir', 'timir'], ['shaah', 'shaah']];
 
@@ -209,15 +198,15 @@ export function allPhrases() {
   const join = (text, kind, parts) => { parts.forEach((t) => { if (!ALL_WORDS_SAID.has(t)) add(t, 'opener'); }); add(text, kind, parts); };
   const opener = (text, w) => text.slice(0, text.indexOf(w.so)).trim();
   ALL_WORDS.forEach((w) => { if (!w.isLetter) add(wordLine(w), 'word'); });
-  Object.values(SAY).forEach((t) => add(t, 'line'));
+  Object.values(SAY).forEach((t) => add(t, t === SAY.find ? 'opener' : 'line'));
   PRAISE.forEach((t) => add(t, 'line'));
-  Object.values(TALE).forEach((t) => add(t, 'story'));
+  // "Hooyo?" and "Sac, kaalay!" use the word that is recorded already
+  const told = (t) => { const w = t.replace(/[.!?]+$/, ''), call = /^(.+), kaalay!$/.exec(t); if (ALL_WORDS_SAID.has(w)) join(t, 'story', [w]); else if (call) join(t, 'story', [call[1], TALE.come]); else add(t, 'story'); };
+  add(TALE.come, 'story'); Object.values(TALE).forEach(told);
   UNITS.forEach((u) => {
-    add(cap(u.so), 'word');
-    add(u.how, 'line');
     u.lessons.forEach((l) => {
       if (u.letters) { add(l.end, 'story'); return; }
-      if (l.story) storyLines(l.story).forEach((t) => add(t, 'story'));
+      if (l.story) storyLines(l.story).forEach(told);
       l.words.forEach((w, i) => {
         if (u.id === 'animals' || u.id === 'family') join(iAm(w.so), 'story', ['Anigu waxaan ahay', wordLine(w)]);
         join(sentence(u, w), 'sentence', [u.frame(w), wordLine(w)]);

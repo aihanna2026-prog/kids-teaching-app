@@ -43,7 +43,7 @@ function map(greet) {
   $$('.place', app).forEach((b) => { b.onclick = () => { const i = +b.dataset.u; if (!store.unitOpen(i)) { fx.soft(); b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble'); return; } fx.tap(); unit(UNITS[i]); }; });
   if ($('#mix')) $('#mix').onclick = () => { fx.tap(); mix(); };
   if (!done && !store.lessonDone(UNITS[cur].id, 0)) handOn(st, $('.spot.now .place', app), 400);
-  quiet((async () => { if (greet === true) await st.say(SAY.hello); await st.say(done ? 'Hooyo, waan imid!' : SAY.map); })());
+  quiet((async () => { if (greet === true) await st.say(SAY.welcome); if (done) await st.say(SAY.home); })());
 }
 
 // ---------------------------------------------------------------- one place: Story or Play
@@ -56,16 +56,15 @@ function unit(u, at) {
     $$('.steps button', app).forEach((b, i) => { b.classList.toggle('sel', i === cur); b.disabled = !(store.s.set.unlock || i <= next || store.testStars(u.id)); });
     $('.which', app).textContent = cur === n ? '' : `Casharka ${cur + 1}`;
     if (cur === n) {
-      ways.innerHTML = `<button class="way exam"><span class="pict">${STAR(true)}${STAR(true)}${STAR(true)}</span><b>Imtixaan</b></button>`; $('.way', ways).onclick = () => { fx.tap(); exam(u); }; if (talk) quiet(st.say(SAY.test)); return;
+      ways.innerHTML = `<button class="way exam"><span class="pict">${STAR(true)}${STAR(true)}${STAR(true)}</span><b>Imtixaan</b></button>`; $('.way', ways).onclick = () => { fx.tap(); exam(u); }; return;
     }
     if (u.letters) {
       ways.innerHTML = `<button class="way learnway"><span class="abc">${u.lessons[cur].words.map((w) => `<b>${w.up}</b>`).join('')}</span><b>${icon('play')}Baro</b><span class="got">${store.lessonDone(u.id, cur) ? three(store.lesson(u.id, cur).learn || 1) : ''}</span></button>`;
-      $('.way', ways).onclick = () => { fx.tap(); lesson(u, cur, 'learn'); }; if (talk && at == null) quiet(st.say(cap(u.so))); return;
+      $('.way', ways).onclick = () => { fx.tap(); lesson(u, cur, 'learn'); }; return;
     }
     const d = store.lesson(u.id, cur), w = u.lessons[cur].words[0], ready = u.lessons[cur].told;
     ways.innerHTML = `<button class="way s ${ready ? '' : 'soon'}"><span class="pict">${camel()}<i class="think">${pic(w.isLetter ? w.word.id : w.id)}</i></span><b>${icon(ready ? 'book' : 'lock')}${ready ? 'Sheeko' : 'Dhowaan'}</b><span class="got">${d.story ? three(d.story) : ''}</span></button><button class="way p"><span class="pict gp-${u.game}">${landmark(u.id)}</span><b>${icon('play')}Ciyaar</b><span class="got">${d.play ? three(d.play) : ''}</span></button>`;
-    $('.s', ways).onclick = () => { if (!ready) { fx.soft(); quiet(st.say(SAY.soon)); return; } fx.tap(); lesson(u, cur, 'story'); }; $('.p', ways).onclick = () => { fx.tap(); lesson(u, cur, 'play'); };
-    if (talk) quiet((async () => { if (at == null) await st.say(cap(u.so)); if (ready) await st.say(SAY.pick); })());
+    $('.s', ways).onclick = () => { if (!ready) { fx.soft(); return; } fx.tap(); lesson(u, cur, 'story'); }; $('.p', ways).onclick = () => { fx.tap(); lesson(u, cur, 'play'); };
   };
   $$('.steps button', app).forEach((b) => { b.onclick = () => { cur = +b.dataset.l; fx.tap(); draw(); noHand(); }; }); draw(true); const noHand = handOver(st, $$('.way', ways), store.lessonDone(u.id, 0) ? 5000 : 500);
 }
@@ -77,15 +76,15 @@ function run(id, cls, body, after) {
   $('.guide', app).onclick = () => { st.arm(); quiet(st.repeat?.()); };
   body(st, $('.box', app)).then((r) => { if (st.alive) after(st, r); }).catch((e) => { if (st.alive && !(e instanceof Gone)) { console.error(e); map(); } });
 }
-function lesson(u, i, mode) { run(u.id, mode, (st, b) => ({ learn: letters, story, play })[mode](st, u, u.lessons[i], b), (st) => { const s = stars(st.misses); store.finishLesson(u.id, i, mode, s); reward({ s, u, back: () => unit(u, Math.min(i + 1, u.lessons.length)), line: SAY.lessonDone }); }); }
-function exam(u) { run(u.id, 'exam', (st, b) => test(st, testWords(u), b), (st, missed) => { const s = missed <= 1 ? 3 : missed <= 4 ? 2 : 1, isNew = !store.testStars(u.id); store.finishTest(u.id, s); reward({ s, u, sticker: true, back: () => map(), unlocked: isNew && u.letters, line: isNew ? (u.letters ? SAY.unlock : SAY.testDone) : SAY.lessonDone }); }); }
-function mix() { const w = mixWords(); run('numbers', 'exam', async (st, b) => { await st.say(SAY.mix); return test(st, w, b); }, (st, missed) => reward({ s: missed ? 2 : 3, u: UNITS[0], back: () => map(), line: SAY.lessonDone })); }
+function lesson(u, i, mode) { run(u.id, mode, (st, b) => ({ learn: letters, story, play })[mode](st, u, u.lessons[i], b), (st) => { const s = stars(st.misses); store.finishLesson(u.id, i, mode, s); reward({ s, u, back: () => unit(u, Math.min(i + 1, u.lessons.length)), line: SAY.done }); }); }
+function exam(u) { run(u.id, 'exam', (st, b) => test(st, testWords(u), b), (st, missed) => { const s = missed <= 1 ? 3 : missed <= 4 ? 2 : 1, isNew = !store.testStars(u.id); store.finishTest(u.id, s); reward({ s, u, sticker: true, back: () => map(), unlocked: isNew && u.letters, line: SAY.done }); }); }
+function mix() { const w = mixWords(); run('numbers', 'exam', async (st, b) => { return test(st, w, b); }, (st, missed) => reward({ s: missed ? 2 : 3, u: UNITS[0], back: () => map(), line: SAY.done })); }
 
 function reward({ s, u, sticker, unlocked, back, line }) {
   const hint = store.touchDay();
   const st = screen('reward', `${scene(u.id, { landmark: false })}<div class="prize">${sticker ? `<div class="sticker big">${landmark(u.id)}</div>` : camel('happy')}<div class="stars3">${three(0)}</div>${hint ? '<p class="gift1"><svg viewBox="0 0 100 100"><path d="M50 8 a30 30 0 0 1 17 55 q-4 4 -4 11 h-26 q0 -7 -4 -11 a30 30 0 0 1 17 -55z" fill="#F2C35B"/><rect x="38" y="78" width="24" height="7" rx="3.500" fill="#8CA3A8"/></svg>+1</p>' : ''} ${unlocked ? `<div class="opened"><span>${icon('book')}Sheeko</span><span>${icon('play')}Ciyaar</span></div>` : ''}<p class="caption"></p><button class="go" aria-label="Sii wad">${icon('play')}</button></div>`);
   st.confetti(40); fx.win(); $('.go', app).onclick = () => { fx.tap(); back(); };
-  quiet((async () => { for (let i = 0; i < s; i++) { await st.sleep(380); $$('.stars3 .star', app)[i].classList.add('on', 'pop'); fx.count(i * 4); } await st.say(line); if (hint) await st.say(SAY.streak); })());
+  quiet((async () => { for (let i = 0; i < s; i++) { await st.sleep(380); $$('.stars3 .star', app)[i].classList.add('on', 'pop'); fx.count(i * 4); } await st.say(line); })());
 }
 
 // ---------------------------------------------------------------- stickers and the word album

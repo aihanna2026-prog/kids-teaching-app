@@ -4,7 +4,7 @@ import { el, handOn, $, $$, Gone } from './lib.js';
 import { camel, mother } from './camel.js';
 import { pic, icon } from './art.js';
 import { landmark } from './scenes.js';
-import { TALE as T, iAm, cap, wordById, wordLine } from './content.js';
+import { TALE as T, UNITS, iAm, cap, sentence, wordById, wordLine } from './content.js';
 import { fx } from './audio.js';
 
 export const BUSH = '<svg viewBox="0 0 120 80"><path d="M6 78 C-4 50 18 38 28 44 C30 16 62 10 70 32 C88 16 114 34 106 54 C118 60 118 72 114 78Z" fill="#7FB98A"/><path d="M20 78 C16 62 32 54 42 62 C50 46 74 50 76 64 C90 58 100 68 98 78Z" fill="#69A777"/></svg>';
@@ -66,37 +66,36 @@ export async function tale(st, box) {
   // ---- 1. Nirig wakes up, and mother is gone
   add(landmark('animals'), 2, 22, 42, 'far');
   const z = add('<span>z</span><span>z</span><span>z</span>', -14, 28, 12, 'zzz'); nir.classList.add('asleep');
-  await tell(T.sleep, 'Nirig'); await doing(tell(T.wake), N);
+  await st.sleep(900); await tap(N);
   z.remove(); nir.classList.remove('asleep'); world.className = 'tale dawn'; await act(N, 'startle', 600);
-  await speak(N, T.where, 'Hooyo'); scene();
+  await speak(N, T.mum); scene();
   const steps = [0, 1, 2].map((i) => add(FOOT, -2 + i * 15, -7 + (i % 2) * 3, 12, 'foot'));
-  for (const s of steps) { if (s === steps[0]) await doing(tell(T.follow), s); else await tap(s); s.classList.add('stepped'); act(N, 'hopping', 420).catch(() => {}); await st.sleep(200); }
+  for (const s of steps) { await tap(s); s.classList.add('stepped'); act(N, 'hopping', 420).catch(() => {}); await st.sleep(200); }
   await move();
 
   // ---- 2. A tail behind the bush... it is a cow, and she licks him
   const cow = add(pic('sac'), 2, -2, 40, 'beast hidden'), tail = add(COWTAIL, 26, 18, 11, 'tailwag'), bush = add(BUSH, -1, -5, 44, 'bush');
   world.className = 'tale day'; await doing(speak(N, T.mum), bush);
   bush.classList.add('drop'); tail.remove(); cow.classList.remove('hidden'); cow.classList.add('boing'); fx.good(); await act(N, 'startle', 500);
-  await speak(cow, T.cowNo); await says(cow, 'sac');
+  await speak(cow, T.no); await says(cow, 'sac');
   quiet(); cow.classList.add('lick'); await st.sleep(450); const wet = add('<i></i><i></i><i></i><i></i>', -16, 26, 14, 'wet'); fx.splash(); await act(N, 'shiver', 800); wet.remove(); cow.classList.remove('lick'); scene(); await move();
 
   // ---- 3. Somebody is eating the scarf: a tug of war with a goat
   const goat = add(pic('ri'), 5, -1, 36, 'beast boing'), scarf = add(SCARF, -17, 11, 27, 'scarf');
-  await speak(N, T.scarf);
   for (let i = 0; i < 2; i++) { if (i) await tap(scarf); else await doing(tell(T.pull), scarf); goat.classList.add('tug'); N.classList.add('tug2'); await st.sleep(260); goat.classList.remove('tug'); N.classList.remove('tug2'); }
   scarf.classList.add('snap'); fx.good(); act(N, 'tumble', 800).catch(() => {}); await act(goat, 'tumble', 800); scarf.remove();
-  await speak(goat, T.goatNo); await says(goat, 'ri'); await speak(goat, T.hungry); scene(); await move();
+  await says(goat, 'ri'); scene(); await move();
 
   // ---- 4. Two long ears... and a very loud donkey
   const donkey = add(pic('dameer'), 1, 1, 42, 'beast hidden'), ears = add(EARS, 11, 16, 17, 'earwag'), bush2 = add(BUSH, -1, -5, 44, 'bush');
-  await speak(N, T.ears); await doing(speak(N, T.mum), bush2);
+  await doing(speak(N, T.mum), bush2);
   bush2.classList.add('drop'); ears.remove(); donkey.classList.remove('hidden'); donkey.classList.add('boing'); world.classList.add('quake'); N.classList.add('blown'); fx.knock();
-  await speak(donkey, T.loud); world.classList.remove('quake'); await st.sleep(200); N.classList.remove('blown');
+  await st.sleep(700); world.classList.remove('quake'); await st.sleep(200); N.classList.remove('blown');
   await speak(donkey, T.no); await says(donkey, 'dameer'); scene(); await move();
 
   // ---- 5. A huge stone blocks the road. Call the friends!
   const horse = add(pic('faras'), 1, 1, 42, 'beast hidden'), rock = add(ROCK, 1, -4, 43, 'rock');
-  await act(N, 'bump', 500); await tell(T.rock); await tell(T.call);
+  await act(N, 'bump', 500); 
   const calls = el('<div class="calls"></div>'), pals = []; world.append(calls);
   const friends = [['sac', T.callCow, -12], ['ri', T.callGoat, -28], ['dameer', T.callDonkey, -45]].map(([id, line, x]) => { const b = el(`<button class="call">${pic(id)}<em>${id}</em></button>`); calls.append(b); return { b, id, line, x }; });
   while (friends.some((f) => !f.used)) {
@@ -109,19 +108,19 @@ export async function tale(st, box) {
   [N, ...pals].forEach((n) => n.classList.add('push')); await st.sleep(900); [N, ...pals].forEach((n) => n.classList.remove('push')); rock.classList.add('roll'); fx.win(); await st.sleep(800); rock.remove(); scene();
 
   // ---- 6. A horse was asleep behind it. Now they ride!
-  horse.classList.remove('hidden'); horse.classList.add('boing'); await speak(horse, T.horseWho); await speak(horse, T.no); await says(horse, 'faras');
+  horse.classList.remove('hidden'); horse.classList.add('boing'); await act(horse, 'startle', 500); await speak(N, T.mum); await speak(horse, T.no); await says(horse, 'faras');
   await doing(speak(horse, T.ride), horse); quiet();
   keep.add(horse); N.classList.add('riding'); pals.forEach((n) => keep.delete(n)); horse.classList.add('gallop'); await st.sleep(500);
-  const line = tell(T.run, 'faras').catch(() => {}); world.classList.add('fast'); await move(260, 2800, true); await line; world.classList.remove('fast'); horse.classList.remove('gallop'); scene();
+  const line = tell(T.run).catch(() => {}); world.classList.add('fast'); await move(260, 2800, true); await line; world.classList.remove('fast'); horse.classList.remove('gallop'); scene();
   N.classList.remove('riding'); await st.sleep(650); keep.delete(horse); await move(60, 1200);
 
   // ---- 7. The hill that moves
   world.className = 'tale eve';
   const mum = add(mother(), -44, -4, 82, 'mum2 under'), hill = add(MOUND, -44, -3, 64, 'mound'), bush3 = add(BUSH, 14, -5, 34, 'bush');
-  N.classList.add('onhill'); await st.sleep(700); await doing(speak(N, T.hill, 'buur'), N); world.classList.add('quake'); await act(hill, 'rumble', 800); world.classList.remove('quake'); await doing(speak(N, T.moved), N); quiet(); hill.classList.add('gone'); bush3.classList.add('drop'); mum.classList.remove('under'); N.classList.add('lifted'); fx.win(); await st.sleep(1000);
-  await tell(T.notHill, 'geel'); await speak(N, T.mumYes, 'Hooyo'); st.confetti(40);
+  N.classList.add('onhill'); await st.sleep(700); await tap(N); world.classList.add('quake'); await act(hill, 'rumble', 800); world.classList.remove('quake'); await tap(N); quiet(); hill.classList.add('gone'); bush3.classList.add('drop'); mum.classList.remove('under'); N.classList.add('lifted'); fx.win(); await st.sleep(1000);
+  const geel = wordById('geel'); await tell(sentence(UNITS[1], geel), 'geel'); await name(mum, geel); await speak(N, T.mumYes); st.confetti(40);
   for (let i = 0; i < 9; i++) { const h = add('<svg viewBox="0 0 100 100"><path d="M50 88C20 64 8 48 12 30C18 10 42 12 50 30C58 12 82 10 88 30C92 48 80 64 50 88Z" fill="#E07A6B"/></svg>', -32 + ((i * 29) % 60), 46 + ((i * 17) % 25), 6 + (i % 3) * 2, 'heart'); h.style.animationDelay = `${i * 0.15}s`; }
-  await tell(T.breakfast); await speak(N, T.love, 'hooyo'); scene();
+  await speak(N, T.love); scene();
 
   // ---- 8. Everybody comes to breakfast. Tap a friend to hear the name again.
   await st.sleep(300); cast.innerHTML = ''; quiet(); world.className = 'tale day party';
