@@ -9,7 +9,7 @@ The apps in this folder are the web app packed with Capacitor 8. Everything is i
 - Privacy policy: https://aihanna2026-prog.github.io/kids-teaching-app/privacy.html
 - GitHub > Releases > "Test build": an Android test app, and the unsigned Google Play file. GitHub rebuilds them whenever this folder changes, or when you press Actions > Build the store apps > Run workflow.
 
-**The iPhone app** was built on 29 December 2026 and opened on a virtual iPhone. The picture is under GitHub > Releases > "iPhone test". Lessons were not played there. To run it again, press Actions > Build the iPhone app > Run workflow. GitHub is often short of free Macs, so it may need a few tries.
+**The iPhone app** was built on 29 December 2026 and opened on a virtual iPhone. The picture is under GitHub > Releases > "iPhone test". Lessons were not played there. The build for real iPhones ran out of time on GitHub's slow Mac, so it is not confirmed yet. To run it again, press Actions > Build the iPhone app > Run workflow. GitHub is often short of free Macs, so it may need a few tries.
 
 **Only the account owner can do**
 - pay for and verify the developer accounts, and accept their agreements
