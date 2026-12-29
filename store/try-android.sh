@@ -4,6 +4,9 @@ mkdir -p shots
 adb install -r out/nirig-test.apk
 adb shell svc wifi disable || true
 adb shell svc data disable || true
+# The virtual phone's own home screen can hang and cover the app with a message
+adb shell settings put global hide_error_dialogs 1
+adb shell am force-stop com.google.android.apps.nexuslauncher || true
 adb logcat -c
 adb shell am start -W -n app.nirig.kids/.MainActivity
 sleep 25
@@ -16,4 +19,5 @@ adb shell input keyevent KEYCODE_BACK
 sleep 3
 adb exec-out screencap -p > shots/android-3-back.png
 adb shell pidof app.nirig.kids
+if cmp -s shots/android-1-start.png shots/android-2-map.png; then echo 'The start button did nothing'; exit 1; fi
 adb logcat -d | grep -iE "Capacitor/Console|chromium|AndroidRuntime" | tail -40 > shots/android-log.txt || true
