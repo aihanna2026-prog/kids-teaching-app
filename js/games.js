@@ -2,7 +2,7 @@
 import { el, shuffle, others, handOn, handOver, $, $$, draggable, Gone } from './lib.js';
 import { pic, datePic, icon } from './art.js';
 import { fx } from './audio.js';
-import { SPOTS, VIEW, bodyFig } from './bodyfig.js';
+import { SPOTS, VIEW, ROOMY, bodyFig } from './bodyfig.js';
 import { ALL_WORDS, GIFTS, ORDER_PAIRS, cap, mixLine, orderLine, sentence, wordLine } from './content.js';
 
 const go = (p) => p.catch((e) => { if (!(e instanceof Gone)) console.error(e); });
@@ -151,7 +151,7 @@ async function count(st, u, l, box) {
 // ---- 7. Body: wash off the mud ----------------------------------------------------------
 async function wash(st, u, l, box) {
   const ws = l.words, tick = steps(st, ws.length * 2);
-  const [vx, vy, vw, vh] = VIEW[l.index + 1];
+  const [vx, vy, vw, vh] = (box.clientHeight > 420 && ROOMY[l.index + 1]) || VIEW[l.index + 1];
   const mud = (w) => { const [x, y, r] = SPOTS[w.id]; const k = Math.max(r, 24); return `<g class="mud" data-id="${w.id}" transform="translate(${x} ${y})"><path transform="scale(${k / 40})" d="M-34 -8 C-40 -34 -8 -42 4 -32 C24 -44 44 -18 34 0 C46 20 20 42 2 32 C-18 46 -44 24 -34 -8Z" fill="#7A5638" opacity=".88"/><circle r="${k * .22}" cx="${-k * .3}" cy="${-k * .2}" fill="#94704F"/><circle r="${k * .14}" cx="${k * .35}" cy="${k * .25}" fill="#94704F"/></g>`; };
   box.innerHTML = `<div class="bath"><svg viewBox="${vx} ${vy} ${vw} ${vh}">${bodyFig()}<g class="muds">${ws.map(mud).join('')}</g><g class="foam"></g><g class="targets"></g></svg></div>`;
   const svg = $('svg', box), foam = $('.foam', svg), ns = 'http://www.w3.org/2000/svg';

@@ -369,5 +369,11 @@ svg{display:block}em{font-style:normal}
  .spot{width:620px}.sign{top:calc(44% + 262px);font-size:30px;min-width:220px}.here{top:calc(44% + 340px)}.mini{gap:8px}.mini i{width:14px;height:14px}
  .top>*{zoom:1.25}.sheet{zoom:1.3;width:680px}.stackup>.landmark{width:44vh}
  .scroll{padding-left:max(18px,calc(50vw - 580px));padding-right:max(18px,calc(50vw - 580px));padding-top:120px}.scroll>*{zoom:1.3}.gate .panel{zoom:1.4}.info{font-size:21px;height:56px;border-radius:28px;padding:0 28px}
+ :root{--card:230px}
+ .bubble{font-size:38px;min-height:84px;border-radius:36px;padding:16px 28px}.ear{width:54px;height:54px}.guide{max-width:1000px}.bar{max-width:760px;height:20px;border-radius:10px}.top>.bar{zoom:1}
+ .hides,.street,.rope{max-width:1300px}.hides{flex-wrap:nowrap}.hide{width:290px}.n3 .hide{width:330px}.pen{height:12vh;min-width:380px}
+ .house{width:220px;height:246px}.house em{font-size:26px;bottom:-20px}.loom{width:760px;height:min(56%,600px)}.person{height:360px}.client{width:800px}.want{width:120px}.counter{width:1080px}.good{max-width:180px}
+ .tally{font-size:150px}.basket{width:640px;gap:9px;padding:20px}.room3,.globe{width:1240px;max-height:760px}.orb{width:190px;padding:20px}.peg{width:270px}.case{width:660px;height:170px}
+ .q{max-width:1100px}.qpic{height:min(38%,380px)}.sent{font-size:62px;padding:16px 36px}.sent.spell{font-size:96px}.gap{min-width:300px}.spell .gap{min-width:1.7em}.tile{font-size:40px;min-height:88px;border-radius:44px;padding:10px 32px 10px 14px}.tile .ic{width:62px;height:62px}.tile.lt{font-size:72px}.hint{width:90px;height:90px}.hint svg{width:48px}
 }
 .finale .caption{margin-top:3vh}

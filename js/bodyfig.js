@@ -7,6 +7,8 @@ export const SPOTS = {
   garab: [272, 324, 36], suxul: [333, 398, 32], dhaban: [120, 226, 30], ciddi: [77, 210, 18], wadne: [226, 350, 30],
 };
 export const VIEW = { 1: [60, 20, 280, 280], 2: [0, 170, 400, 480], 3: [40, 20, 320, 440], 4: [0, 130, 400, 320] };
+// Where there is room, the head is never cut off.
+export const ROOMY = { 2: [0, 20, 400, 630], 4: [0, 20, 400, 430] };
 export function bodyFig() {
   const finger = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${SK}" stroke-width="15" stroke-linecap="round"/><ellipse cx="${x2}" cy="${y2 - 2}" rx="4.500" ry="5.500" fill="#F0C7AE"/>`;
   return `
