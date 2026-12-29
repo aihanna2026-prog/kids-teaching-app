@@ -345,3 +345,29 @@ svg{display:block}em{font-style:normal}
 .nameplate{white-space:nowrap}.nameplate.long{font-size:clamp(28px,7.4vmin,58px);padding:8px 24px}
 /* numbers: the figure stands beside its name, so neither covers the other */
 @media (orientation:landscape){.tale:has(.digit) .nameplate{left:auto;right:calc(50% - var(--k) * 9);translate:0 0}}
+
+/* children, grown-up pages */
+.kids{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:14px}.kids[hidden]{display:none}.panel .kids{justify-content:flex-start}
+.face{width:clamp(72px,17vmin,112px);aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:var(--lift);padding:3.2vmin;display:grid;place-items:center}
+.panel .face{width:76px;padding:13px}.face.on{box-shadow:0 0 0 5px var(--gold),var(--lift)}.face.add{font-size:34px;color:var(--teal);background:#E3F0EF;box-shadow:none}.face.small{width:52px;padding:8px;flex:none}
+.info{position:absolute;z-index:5;left:50%;translate:-50% 0;bottom:calc(16px + env(safe-area-inset-bottom));height:46px;padding:0 22px;border-radius:23px;background:rgba(255,255,255,.75);color:var(--teal);font-size:17px}
+.solid{margin-top:14px;height:54px;padding:0 28px;border-radius:27px;background:var(--teal);color:#fff;font-size:18px}.solid[hidden]{display:none}
+.about .panel h3{font-size:21px}.panel dl{margin-top:12px;line-height:1.45}.panel dt{font-weight:700;margin-top:10px}.panel dd{margin:0;color:var(--soft)}
+.panel ol{margin:0;padding-left:22px;line-height:1.5;color:var(--soft)}.panel ol b{color:var(--dark)}.panel li{margin-bottom:8px}
+.lead{display:flex;align-items:center;gap:22px}.lead .pose{flex:none;width:clamp(90px,24vw,150px)}
+.topics{display:grid;grid-template-columns:repeat(5,1fr);gap:16px 10px;text-align:center;margin-bottom:12px}.topics .landmark{height:64px;width:100%}.topics b{display:block;font-size:15px}.topics small{color:var(--soft);font-size:13px}
+@media (max-width:560px){.topics{grid-template-columns:repeat(2,1fr)}.lead{flex-direction:column;text-align:center}}
+.sw input:focus-visible+i{outline:4px solid var(--gold);outline-offset:3px}
+/* the end of the journey */
+.meeting{display:flex;align-items:flex-end;justify-content:center;height:min(44vh,60vw)}.meeting .mother{width:auto;height:100%}.meeting .kid{width:auto;height:52%;margin-left:-3%;scale:-1 1;animation:comehome 1.9s ease-out}@keyframes comehome{from{translate:60vw 0}}
+.row10{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}.row10 .sticker{width:clamp(42px,9vmin,74px);padding:9px;box-shadow:0 0 0 3px var(--gold)}.finale .go{width:clamp(70px,14vmin,100px)}
+@media (max-height:520px) and (orientation:landscape){.finale .prize{padding:6px}.meeting{height:36vh}.row10 .sticker{width:36px;padding:6px}.finale .go{width:58px}.info{left:auto;right:16px;translate:none}}
+@media (max-width:480px){.map .top{gap:7px;padding-left:12px;padding-right:12px}.map .round,.map .face.small{width:46px;height:46px}.map .pill{height:42px;padding:0 11px 0 7px;font-size:17px;gap:4px}.map .pill svg{width:23px;height:23px}}
+@media (orientation:portrait){.row10{display:grid;grid-template-columns:repeat(5,auto)}}
+/* large computer screens */
+@media (min-width:1500px) and (min-height:820px){
+ .spot{width:620px}.sign{top:calc(44% + 262px);font-size:30px;min-width:220px}.here{top:calc(44% + 340px)}.mini{gap:8px}.mini i{width:14px;height:14px}
+ .top>*{zoom:1.25}.sheet{zoom:1.3;width:680px}.stackup>.landmark{width:44vh}
+ .scroll{padding-left:max(18px,calc(50vw - 580px));padding-right:max(18px,calc(50vw - 580px));padding-top:120px}.scroll>*{zoom:1.3}.gate .panel{zoom:1.4}.info{font-size:21px;height:56px;border-radius:28px;padding:0 28px}
+}
+.finale .caption{margin-top:3vh}

@@ -1,15 +1,28 @@
 // Progress lives only on this device.
 import { UNITS } from './content.js';
-const KEY = 'nirig-v1';
+// Several children can share a device. Each one is only an animal picture, never a name.
+const KIDS = 'nirig-kids', FIRST = 'nirig-v1';
+export const ANIMALS = ['libaax', 'bisad', 'maroodi', 'balanbaalis', 'daanyeer', 'bakayle'];
+let kids = { list: [ANIMALS[0]], cur: ANIMALS[0], first: ANIMALS[0] };
+try { const k = JSON.parse(localStorage.getItem(KIDS)); if (k?.list?.length && k.list.includes(k.cur)) kids = k; } catch { /* first visit */ }
+const keyOf = (a) => (a === kids.first ? FIRST : `${FIRST}-${a}`);
+const saveKids = () => { try { localStorage.setItem(KIDS, JSON.stringify(kids)); } catch { /* private mode */ } };
 const fresh = () => ({ lessons: {}, tests: {}, streak: { last: null, n: 0, best: 0 }, hints: 1, miss: {}, seen: {}, set: { fx: true, slow: false, english: false, unlock: false } });
 let s = fresh();
-try { const raw = JSON.parse(localStorage.getItem(KEY)); if (raw) s = { ...fresh(), ...raw, set: { ...fresh().set, ...raw.set } }; } catch { /* first visit */ }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode */ } };
+const read = () => { s = fresh(); try { const raw = JSON.parse(localStorage.getItem(keyOf(kids.cur))); if (raw) s = { ...fresh(), ...raw, set: { ...fresh().set, ...raw.set } }; } catch { /* first visit */ } };
+read();
+const save = () => { try { localStorage.setItem(keyOf(kids.cur), JSON.stringify(s)); } catch { /* private mode */ } };
 const day = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return day(d); };
 
 export const store = {
   get s() { return s; },
+  kids: () => [...kids.list], kid: () => kids.cur,
+  useKid(a) { if (!kids.list.includes(a)) return; kids.cur = a; saveKids(); read(); },
+  addKid(a) { if (kids.list.includes(a)) return; const set = { ...s.set, unlock: false }; kids.list.push(a); store.useKid(a); s = fresh(); s.set = set; save(); },
+  // removes the child and all of that child's progress
+  dropKid(a) { if (kids.list.length < 2) return; try { localStorage.removeItem(keyOf(a)); } catch { /* private mode */ } kids.list = kids.list.filter((x) => x !== a); store.useKid(kids.cur === a ? kids.list[0] : kids.cur); },
+  allDone: () => UNITS.every((u) => s.tests[u.id]),
   lesson: (u, l) => s.lessons[`${u}-${l}`] || {},
   lessonDone: (u, l) => { const x = s.lessons[`${u}-${l}`]; return !!(x && (x.story || x.play || x.learn)); },
   testStars: (u) => s.tests[u] || 0,

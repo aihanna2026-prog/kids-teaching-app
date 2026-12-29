@@ -25,6 +25,7 @@ All words, stories and sentences are in `js/content.js`. After a change:
 | `js/letters.js` | the letter lessons: learn, then find |
 | `js/story.js`, `js/games.js`, `js/test.js` | Sheeko, the nine Ciyaar games, the test |
 | `js/tale.js` | the sample moving story (Animals, lesson 1) |
-| `js/app.js` | map, screens, parent page |
+| `js/app.js` | map, screens, the pages for parents |
+| `js/store.js` | progress of each child, on the device only |
 | `js/camel.js`, `people.js`, `bodyfig.js`, `scenes.js`, `art.js` | the drawings |
 | `sw.js` | offline use |
