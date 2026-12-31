@@ -1,6 +1,6 @@
 # Soomi: Somali for children aged 4 to 7
 
-Nirig, a baby camel, travels home across ten places. Each place teaches a topic in two ways: **Sheeko** (story) or **Ciyaar** (a game that is different in every place). A sentence test opens the next place.
+Soomi, a baby camel, travels home across ten places. Each place teaches a topic in two ways: **Sheeko** (story) or **Ciyaar** (a game that is different in every place). A sentence test opens the next place.
 
 It is a plain web app: no accounts, no tracking, works offline after the first visit, and can be installed on Android, iPhone and computers.
 

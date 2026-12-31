@@ -8,7 +8,7 @@
 
 **Full description**
 
-Meet Nirig, a baby camel who is looking for his mother. Your child helps him travel home through ten places, and learns Somali on the way.
+Meet Soomi, a baby camel who is looking for his mother. Your child helps him travel home through ten places, and learns Somali on the way.
 
 LETTERS FIRST
 Your child sees and hears the 26 letters of the Somali alphabet, then finds them.

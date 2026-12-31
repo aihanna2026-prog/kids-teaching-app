@@ -1,4 +1,4 @@
-// Nirig, the baby camel. One drawing, animated with CSS classes on the wrapper:
+// Soomi, the baby camel. One drawing, animated with CSS classes on the wrapper:
 // .walk  .happy  .talk  .think
 export function camel(cls = '', extra = '') {
   const F = '#E9C08A', D = '#D6A56B', DD = '#C08E56', C = '#FAEAD0', K = '#4B3728';

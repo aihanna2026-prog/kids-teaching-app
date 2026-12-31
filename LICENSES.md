@@ -3,7 +3,7 @@
 - **Many of the object and animal pictures** (`js/icons.js`): Fluent Emoji by Microsoft, MIT licence. https://github.com/microsoft/fluentui-emoji
 - **Quicksand font** (`fonts/quicksand.woff2`): SIL Open Font License, see `fonts/OFL-Quicksand.txt`.
 
-Everything else (Nirig, the family, the ten places, the traditional clothes, the games) was drawn and written for this app.
+Everything else (Soomi, the family, the ten places, the traditional clothes, the games) was drawn and written for this app.
 
 ## MIT licence for Fluent Emoji
 

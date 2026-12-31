@@ -3,6 +3,7 @@ import { store, ANIMALS } from './store.js';
 import { loadManifest, prepare, say, sayLetter, unlock, fx, voiceInfo, hush } from './audio.js';
 import { $, $$, el, Stage, Gone, guide, handOn, handOver, stars, shuffle } from './lib.js';
 import { scene, landmark, palette } from './scenes.js';
+import { intro } from './intro.js';
 import { camel, mother } from './camel.js';
 import { pic, icon, STAR } from './art.js';
 import { story } from './story.js';
@@ -115,7 +116,7 @@ function reward({ s, u, sticker, unlocked, back, line }) {
   quiet((async () => { for (let i = 0; i < s; i++) { await st.sleep(380); $$('.stars3 .star', app)[i].classList.add('on', 'pop'); fx.count(i * 4); } await st.say(line); })());
 }
 
-// ---------------------------------------------------------------- the end of the journey: Nirig finds Hooyo
+// ---------------------------------------------------------------- the end of the journey: Soomi finds Hooyo
 function home() {
   const st = screen('finale', `${scene('nature', { landmark: false })}<div class="prize"><div class="meeting">${mother()}${camel('kid walk')}</div><p class="caption"></p><div class="row10">${UNITS.map((u) => `<div class="sticker">${landmark(u.id)}</div>`).join('')}</div><button class="go" aria-label="Sii wad">${icon('play')}</button></div>`);
   $('.go', app).onclick = () => { fx.tap(); map(); };
@@ -156,7 +157,7 @@ function about() {
     <section class="panel lead"><div class="pose">${camel()}</div><div><h3>${APP_NAME} teaches Somali to children aged 4 to 7</h3><p>A baby camel is looking for his mother. The child helps him travel through ten places, and learns new Somali words in each one. A child who can't read yet can play too.</p></div></section>
     <section class="panel"><h3>What your child learns</h3><div class="topics">${UNITS.map((u) => `<div>${landmark(u.id)}<b>${cap(u.so)}</b><small>${u.en}</small></div>`).join('')}</div>
       <p>The 26 letters of the Somali alphabet and ${words} everyday words, in ${lessons} short lessons and ${UNITS.length} tests. Children learn to understand spoken words, recognise letters and written words, and use a word in a simple sentence such as “Kani waa libaax” (This is a lion).</p></section>
-    <section class="panel"><h3>How it works</h3><ol><li><b>Letters first.</b> Nirig shows each letter on a blackboard and says it slowly. At the end, the child finds the letters.</li><li><b>Then the child chooses.</b> Sheeko is a story to take part in. Ciyaar is a game, and it's different in every place.</li><li><b>A small test</b> opens the next place. Wrong answers are never punished, and the child can always try again.</li></ol><p>One lesson a day is enough. A lesson each day keeps the streak, and every third day earns a hint for the tests.</p></section>
+    <section class="panel"><h3>How it works</h3><ol><li><b>Letters first.</b> Soomi shows each letter on a blackboard and says it slowly. At the end, the child finds the letters.</li><li><b>Then the child chooses.</b> Sheeko is a story to take part in. Ciyaar is a game, and it's different in every place.</li><li><b>A small test</b> opens the next place. Wrong answers are never punished, and the child can always try again.</li></ol><p>One lesson a day is enough. A lesson each day keeps the streak, and every third day earns a hint for the tests.</p></section>
     <section class="panel signs"><h3>What the signs mean</h3><p>${FLAME}<span><b>Days in a row.</b> One finished lesson a day keeps the flame going.</span></p><p>${icon('cards')}<span><b>Ku celi.</b> A short review of words the child already learned.</span></p><p>${STAR(true)}<span><b>Xiddigo.</b> Stickers, stars and all the learned words.</span></p><p>${icon('parent')}<span><b>Waalid.</b> Progress and settings, for grown-ups.</span></p><p>${BULB}<span><b>Hint.</b> In a test, it takes away one wrong answer.</span></p></section>
     ${installPanel()}
     <section class="panel"><h3>Privacy</h3><p>There is no account, no advertising and no tracking. The app never asks for a name, a photo or the microphone. Progress is saved only on this device, so it doesn't move to another one, and clearing the browser's data deletes it.${native ? '' : " The company that hosts the website can see visitors' internet addresses, as with any website."}</p></section>
@@ -186,7 +187,7 @@ function parent() {
 const ROUTES = { map: () => map(), album, gate, about, start };
 // The back button of a phone or browser goes one screen back. On the first screen it leaves the app.
 // Android's back button in the store app: true when there was a screen to go back to
-window.nirigBack = () => { if (app.className === 'start') return false; const h = $('.home', app); if (h) h.click(); else start(); return true; };
+window.nirigBack = () => { if (app.classList.contains('start')) return false; const h = $('.home', app); if (h) h.click(); else start(); return true; };
 addEventListener('popstate', () => { if (app.className === 'start') return; const h = $('.home', app); if (h) { history.pushState({ inside: true }, ''); h.click(); } else start(); });
 // Keyboard, for computers: Escape goes back, the arrows walk along the map, and Space or Enter does the one thing to do.
 document.addEventListener('keydown', (e) => {
@@ -198,8 +199,11 @@ document.addEventListener('keydown', (e) => {
   }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
-await loadManifest(); start();
+const loaded = loadManifest(); start();
+let again = false; try { again = !!sessionStorage.getItem('updated'); sessionStorage.removeItem('updated'); } catch { /* no storage */ }
+if (!again) intro(app); // not a second time when the page only reloads itself for an update
+await loaded;
 window.__app = { store, map, unit, lesson, exam, album, parent, about, home, start, UNITS, stage: () => stage };
 // A new version is ready: show it at once, but only on the first screen, never in the middle of a lesson.
-if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (app.className === 'start') location.reload(); }, { once: true });
+if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (app.classList.contains('start')) { try { sessionStorage.setItem('updated', '1'); } catch { /* no storage */ } location.reload(); } }, { once: true });
 if (!native && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((r) => r.active.postMessage('sounds')).catch(() => {});

@@ -23,7 +23,7 @@ export class Stage {
   // Without sound the text stays, because nobody could answer otherwise.
   async question(text, mark, shown = text.replace(new RegExp(mark, 'i'), '…').replace('…!', '…')) { this.check(); if (canHear(text)) this.caption(shown); else this.caption(text, mark); await this.speak(() => say(text)); }
   async which(w) { this.check(); this.caption(canHear(wordLine(w)) ? '?' : wordLine(w)); await this.name(w); }
-  // If the child answers while Nirig is still asking, the rest of the question is dropped.
+  // If the child answers while Soomi is still asking, the rest of the question is dropped.
   async speak(fn) { const t = this.turn; this.talk(true); await fn(); if (t === this.turn) this.talk(false); this.check(); if (t !== this.turn) throw new Gone(); }
   async speakLine(text) { this.check(); await this.speak(() => say(text)); }
   async letter(l) { this.check(); await this.speak(() => sayLetter(l.letter)); }
@@ -35,7 +35,7 @@ export class Stage {
     if (i >= 0) { const b = document.createElement('b'); b.textContent = text.slice(i, i + mark.length); c.append(text.slice(0, i), b, text.slice(i + mark.length)); } else c.textContent = text;
   }
   talk(on) { $('.guide .camel', this.root)?.classList.toggle('talk', on); }
-  // The instruction that repeats when Nirig is tapped, or when nothing happens for a while (not when `quiet` is set).
+  // The instruction that repeats when Soomi is tapped, or when nothing happens for a while (not when `quiet` is set).
   ask(fn) { this.repeat = () => { this.turn++; return fn(); }; this.arm(); return this.repeat(); }
   // Answered: stop repeating and drop whatever was still being asked.
   settle() { this.turn++; this.repeat = null; this.talk(false); clearTimeout(this.idleT); hush(); }

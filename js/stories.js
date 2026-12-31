@@ -4,13 +4,13 @@
 //   set    the backdrop: day, dawn, eve, night, room or river (two can be combined: 'night room')
 //   cast   somebody who is there the whole time: [picture, how far from the middle, size]
 //   brief  the cast only opens the story, and leaves room for the words
-//   go     Nirig walks on after every word
+//   go     Soomi walks on after every word
 //   start  what happens first. Short: the pictures tell the story, and the voice says only words that matter.
 //   end    the last line, or nothing
 //   beats  [word, how it appears, ...what happens then]. The word is always said first, in its sentence.
 //          how: hide (in a bush), door, box, walk, drop, fly, grow, count, "from X" (inside picture X), "by X" (X brings it, and speaks as B),
 //          splash (out of the water), mud (covered in mud)
-// A line is "who:text". N is Nirig, T is the one who just appeared, * is the storyteller, anything else is a picture from the cast.
+// A line is "who:text". N is Soomi, T is the one who just appeared, * is the storyteller, anything else is a picture from the cast.
 // "!something" is an action.
 export const STORIES = {
   animals: [
@@ -27,7 +27,7 @@ export const STORIES = {
     { set: 'day', cast: ['ayeeyo', 10, 34], brief: true, start: ['!blow', '*:Dabayl baa timid!'], bag: 'rug', // the wind took the colors off the rug
       beats: [['casaan', 'from tufaax'], ['buluug', 'from shaati'], ['jaalle', 'from muus'], ['cagaar', 'from caleen'], ['madow', 'from habeen']],
       end: 'ayeeyo:Mahadsanid!' },
-    { set: 'day', start: ['N:Midabkee baan ahay?'], // the paint falls on Nirig himself
+    { set: 'day', start: ['N:Midabkee baan ahay?'], // the paint falls on Soomi himself
       beats: [['caddaan', 'from rinji', '!tint', 'N:Maya!'], ['basali', 'from rinji', '!tint', 'N:Maya!'], ['oranji', 'from rinji', '!tint'], ['dambasi', 'from rinji', '!tint', 'N:Maya!'], ['bunni', 'from rinji', '!untint', '!hop']],
       end: 'N:Waa aniga!' },
     { set: 'day', start: ['N:Aan guri sawirno!'], build: true, // the shapes become a house
@@ -47,7 +47,7 @@ export const STORIES = {
     { set: 'room', start: ['!quake'], // the house gets fuller and fuller
       beats: [['adeer', 'door', 'N:Soo dhowow!'], ['eeddo', 'door', 'N:Soo dhowow!'], ['abti', 'door', 'N:Soo dhowow!'], ['habaryar', 'door', 'N:Soo dhowow!'], ['saaxiib', 'door', '!crowd', '!quake']],
       end: 'N:Soo dhowow!' },
-    { set: 'day', go: true, start: ['!tumble', '!cry'], // Nirig fell and looks for a doctor
+    { set: 'day', go: true, start: ['!tumble', '!cry'], // Soomi fell and looks for a doctor
       beats: [['macallin', 'walk', 'N:Dhakhtar?', 'T:Maya!'], ['beeraley', 'walk', 'N:Dhakhtar?', 'T:Maya!'], ['kalluumayste', 'walk', 'N:Dhakhtar?', 'T:Maya!'], ['darawal', 'walk', 'T:Aan tagno!', '!rush'], ['dhakhtar', 'door', '!hop']],
       end: 'N:Mahadsanid!' },
   ],

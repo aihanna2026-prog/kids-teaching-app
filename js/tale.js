@@ -1,5 +1,5 @@
 // Stories told in moving scenes. The child makes things happen; the short test comes after the story.
-// openStage() is the theatre. tale() is the first story: Nirig looks for his mother.
+// openStage() is the theatre. tale() is the first story: Soomi looks for his mother.
 import { el, handOn, $, $$, Gone } from './lib.js';
 import { camel, mother } from './camel.js';
 import { pic, icon } from './art.js';
@@ -63,7 +63,7 @@ export async function tale(st, box) {
   // An animal says who it is, and then its name comes once more, big.
   const says = async (who, id) => { const w = wordById(id); await speak(who, iAm(w.so), w.so); await name(who, w); };
 
-  // ---- 1. Nirig wakes up, and mother is gone
+  // ---- 1. Soomi wakes up, and mother is gone
   add(landmark('animals'), 2, 22, 42, 'far');
   const z = add('<span>z</span><span>z</span><span>z</span>', -14, 28, 12, 'zzz'); nir.classList.add('asleep');
   await st.sleep(900); await tap(N);

@@ -6,7 +6,7 @@ import { STORIES, storyLines } from './stories.js';
 
 const STORIES_READY = true; // the other stories stay hidden until they have been checked
 
-export const APP_NAME = 'Soomi'; // the camel is called Nirig. Change the app name here and in manifest.webmanifest + index.html
+export const APP_NAME = 'Soomi'; // the app and the camel share this name. Change it here and in manifest.webmanifest + index.html
 
 const W = (id, so, en, g = 'm', def = null) => ({ id, so, en, g, def });
 
@@ -166,7 +166,7 @@ export const SAY = {
   done: 'Hagaag!',
   home: 'Hooyo, waan imid!',
 };
-// The first story: Nirig looks for his mother
+// The first story: Soomi looks for his mother
 export const TALE = {
   mum: 'Hooyo?', no: 'Maya!', come: 'Kaalay!', pull: 'Soo jiid!', push: 'Riix! Riix!',
   callCow: 'Sac, kaalay!', callGoat: 'Ri, kaalay!', callDonkey: 'Dameer, kaalay!',
