@@ -46,7 +46,7 @@ svg{display:block}em{font-style:normal}
 
 /* map */
 .landmark{width:100%;height:auto}
-.spot.shut .landmark{filter:grayscale(.75) opacity(.5)}
+.spot.shut .landmark{filter:grayscale(.45) contrast(.5) brightness(1.4)}
 .lock{position:absolute;left:50%;top:52%;translate:-50% -50%;width:64px;height:64px;border-radius:50%;background:#fff;color:#8AA5AB;display:grid;place-items:center;box-shadow:var(--lift)}
 .spot.now .place::before{content:"";position:absolute;inset:-12% -6%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,232,178,.95),rgba(255,232,178,0));animation:halo 2.2s ease-in-out infinite;z-index:-1}
 .spot.now .place{z-index:1}
@@ -54,7 +54,6 @@ svg{display:block}em{font-style:normal}
 .spot.shut .sign{color:#8AA5AB}.spot.now .sign{background:var(--teal);color:#fff;}.spot.now .sign small{color:var(--mist)}.spot.now .mini i{background:rgba(255,255,255,.3)}.spot.now .mini i.on,.spot.now .mini i.flag{background:var(--gold)}
 .mini{display:flex;gap:6px;font-size:22px}.mini i{width:11px;height:11px;border-radius:50%;background:#DCE8E8}.mini i.on{background:var(--teal)}.mini i.flag{border-radius:3px;rotate:45deg;background:#F3E3C6}
 .mum .mother{width:62%}.mum .kid{width:36%;margin-left:-8%;transform:scaleX(-1)}
-.spot.shut .mum{filter:grayscale(.6) opacity(.45)}
 @keyframes halo{50%{transform:scale(1.08);opacity:.6}}
 
 /* unit */
@@ -374,23 +373,30 @@ svg{display:block}em{font-style:normal}
 }
 .finale .caption{margin-top:3vh}
 
-/* home page: a slim top, one place per screen to scroll through, three places to go at the bottom */
-.map{--tabs:calc(76px + env(safe-area-inset-bottom))}
-.journey{position:absolute;inset:0 0 calc(var(--tabs) - 28px);overflow:hidden;touch-action:none}
-.map .land{display:block;width:100%;height:100%}
-.spot{position:relative;width:100%;height:100%;overflow:hidden;content-visibility:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;padding:48px 16px 104px}
-.map .scene g{display:none}
-.place{position:relative;z-index:1;width:min(80vw,54vh);flex:none;transition:transform .2s}.place:active{transform:scale(.97)}
-.sign{position:relative;z-index:3;min-width:170px;padding:12px 26px;border-radius:26px;background:#fff;box-shadow:var(--lift);text-align:center;font-size:clamp(23px,3.4vh,32px);display:grid;justify-items:center;gap:7px;white-space:nowrap}
-.here{position:absolute;z-index:4;left:max(4%,calc(50% - 60vh));bottom:46px;width:min(31%,18vh);pointer-events:none}
-.mum{position:relative;display:flex;justify-content:center;align-items:flex-end;width:min(80vw,54vh)}
-.more{position:absolute;z-index:3;left:50%;bottom:38px;translate:-50% 0;width:56px;height:52px;display:grid;place-items:center;color:var(--teal);opacity:.6}.more .icon{width:34px;height:34px}.spot.now .more .icon{animation:bob 2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(7px)}}
-.map .tally{position:static;display:flex;font-size:19px;color:var(--dark)}.map .tally span{display:flex;align-items:center;gap:6px}.map .tally svg{width:25px;height:25px}.map .tally small{font-size:16px;font-weight:600}
+/* home page: one long road through every place, a slim top, three places to go at the bottom */
+.map{--tabs:calc(76px + env(safe-area-inset-bottom));--spot:clamp(350px,58vh,560px);--place:min(54vw,34vh,320px);--side:min(19vw,170px)}
+.journey{position:absolute;inset:0 0 calc(var(--tabs) - 28px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}.journey::-webkit-scrollbar{display:none}
+.map .land{position:relative;display:block;width:100%;height:auto;padding-top:56px}
+.road{position:absolute;z-index:1;left:0;top:0;width:100%;pointer-events:none}.road path{fill:none;stroke-linecap:round}
+.road .edge{stroke:rgba(143,104,58,.2);stroke-width:clamp(46px,13vw,76px)}.road .way{stroke:#FBF1DF;stroke-width:clamp(38px,11vw,64px)}.road .dash{stroke-width:5px;stroke:#DCC59E;stroke-dasharray:3 17}.road .walked{stroke:var(--gold);stroke-width:8px;stroke-dasharray:3 17}
+.spot{position:relative;width:100%;height:var(--spot);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.west>.stand,.west>.sign{left:calc(var(--side)*-1)}.east>.stand,.east>.sign{left:var(--side)}
+.hill{position:absolute;left:0;bottom:0;width:100%;height:52%;opacity:.5;-webkit-mask:linear-gradient(#000 25%,transparent);mask:linear-gradient(#000 25%,transparent)}
+.stand{position:relative;z-index:2;width:var(--place);flex:none}.place{position:relative;display:block;width:100%;transition:transform .2s}.place:active{transform:scale(.97)}
+.sign{position:relative;z-index:3;min-width:140px;padding:10px 22px;border-radius:24px;background:#fff;box-shadow:var(--lift);text-align:center;font-size:clamp(21px,2.9vh,30px);display:grid;justify-items:center;gap:6px;white-space:nowrap}
+.here{position:absolute;z-index:4;width:calc(var(--place)*.5);bottom:16%;pointer-events:none}.west .here{left:calc(50% + var(--side) - 2vw)}.east .here{right:calc(50% + var(--side) - 2vw)}
+/* the end of the road: above the clouds */
+.spot.last{height:calc(var(--spot)*1.25);padding-bottom:34px;overflow:hidden}.mum{display:flex;justify-content:center;align-items:flex-end;width:min(66vw,40vh,360px)}
+.cloud{position:absolute;z-index:2;width:min(46vw,320px);filter:drop-shadow(0 8px 14px rgba(70,120,140,.13))}
+.last .cloud:nth-of-type(1){left:-9%;top:7%;opacity:.85}.last .cloud:nth-of-type(2){right:-8%;top:15%;opacity:.85}.last .cloud:nth-of-type(3){left:4%;top:35%;width:24vw;max-width:170px;opacity:.7}.last .cloud:nth-of-type(4){right:5%;top:44%;width:22vw;max-width:150px;opacity:.7}
+.mum .cloud{z-index:1;translate:-50% 0}.last .mum .cloud:nth-last-of-type(3){left:50%;right:auto;top:72%;width:190%;max-width:none;opacity:1}.last .mum .cloud:nth-last-of-type(2){left:-28%;right:auto;top:96%;width:130%;max-width:none;opacity:1}.last .mum .cloud:nth-last-of-type(1){left:128%;right:auto;top:100%;width:130%;max-width:none;opacity:1}
+.spot.last .sign{z-index:4}
+.map .tally{position:static;display:flex;font-size:19px;color:var(--dark)}.map .tally span{padding:5px 14px 5px 9px;border-radius:20px;background:rgba(255,255,255,.82);display:flex;align-items:center;gap:6px}.map .tally svg{width:25px;height:25px}.map .tally small{font-size:16px;font-weight:600}
 .tabs{position:absolute;z-index:20;left:0;right:0;bottom:0;height:var(--tabs);padding:0 max(16px,calc(50vw - 300px)) env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -6px 24px rgba(31,63,74,.07)}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--teal);font-size:32px;transition:scale .18s}.tabs button:active{scale:.92}.tabs b{font-size:14px;font-weight:700;color:var(--dark);line-height:1.1}
 .tabs .icon{width:32px;height:32px}.tabs button:disabled,.tabs button:disabled b{color:#B5C8CB}
-@media (max-height:520px) and (orientation:landscape){.map{--tabs:54px}.journey{bottom:calc(var(--tabs) - 18px)}.spot{gap:8px;padding:12px 16px 26px}.place,.mum{width:min(80vw,58vh)}.sign{padding:6px 20px;gap:4px}.here{bottom:26px;width:20vh}.more{left:auto;right:10%;bottom:24px}.tabs{border-radius:18px 18px 0 0}.tabs button{flex-direction:row;gap:10px;font-size:26px}.tabs .icon{width:26px;height:26px}}
-@media (min-width:760px) and (min-height:820px){.map{--tabs:98px}.tabs .icon{width:42px;height:42px}.tabs button{font-size:42px}.tabs b{font-size:18px}.map .tally{font-size:23px}.map .tally small{font-size:19px}.map .tally svg{width:31px;height:31px}.more{width:80px;height:70px;bottom:44px}.more .icon{width:48px;height:48px}.mini{gap:8px}.mini i{width:14px;height:14px}}
+@media (max-height:520px) and (orientation:landscape){.map{--tabs:54px}.map{--spot:max(300px,84vh);--place:52vh;--side:15vw}.journey{bottom:calc(var(--tabs) - 18px)}.sign{padding:6px 20px;gap:4px}.mum{width:60vh}.tabs{border-radius:18px 18px 0 0}.tabs button{flex-direction:row;gap:10px;font-size:26px}.tabs .icon{width:26px;height:26px}}
+@media (min-width:760px) and (min-height:820px){.map{--tabs:98px}.tabs .icon{width:42px;height:42px}.tabs button{font-size:42px}.tabs b{font-size:18px}.map .tally{font-size:23px}.map .tally small{font-size:19px}.map .tally svg{width:31px;height:31px}.mini{gap:8px}.mini i{width:14px;height:14px}}
 
 .signs p{display:flex;align-items:center;gap:14px;margin-top:12px}.signs p>svg{flex:none;width:32px;height:32px;color:var(--teal)}
 .tile.saying{box-shadow:0 0 0 5px var(--gold),var(--shadow);scale:1.06}

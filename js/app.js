@@ -2,7 +2,7 @@ import { allPhrases, UNITS, TALE, SAY, APP_NAME, cap, wordLine, LETTERS } from '
 import { store, ANIMALS } from './store.js';
 import { loadManifest, prepare, say, sayLetter, unlock, fx, voiceInfo, hush } from './audio.js';
 import { $, $$, el, Stage, Gone, guide, handOn, handOver, stars, shuffle } from './lib.js';
-import { scene, landmark } from './scenes.js';
+import { scene, landmark, palette } from './scenes.js';
 import { camel, mother } from './camel.js';
 import { pic, icon, STAR } from './art.js';
 import { story } from './story.js';
@@ -30,38 +30,42 @@ function start() {
 }
 
 // ---------------------------------------------------------------- the journey map
-// The map moves one whole place at a time: a swipe, a turn of the wheel, a key or the arrow.
-// A child's short, slow swipe counts too, which the browser's own snapping would undo.
-function turnPages(j, at) {
-  const last = $$('.spot', j).length - 1, go = (smooth) => j.scrollTo({ top: at * j.clientHeight, behavior: smooth ? 'smooth' : 'instant' });
-  go(false); new ResizeObserver(() => go(false)).observe(j);
-  j.page = (d) => { at = Math.max(0, Math.min(last, at + d)); go(true); };
-  let wheel = -1000, down = null;
-  j.addEventListener('wheel', (e) => { e.preventDefault(); if (Math.abs(e.deltaY) < 8 || e.timeStamp - wheel < 650) return; wheel = e.timeStamp; j.page(Math.sign(e.deltaY)); }, { passive: false });
-  j.addEventListener('pointerdown', (e) => { if (e.isPrimary && !e.button) down = { y: e.clientY, x: e.clientX, id: e.pointerId, top: j.scrollTop, on: false }; });
-  j.addEventListener('pointermove', (e) => {
-    if (!down || e.pointerId !== down.id) return; const dy = e.clientY - down.y;
-    if (!down.on) { if (Math.abs(dy) < 10) return; down.on = true; j.setPointerCapture(e.pointerId); }
-    j.scrollTo({ top: down.top - dy, behavior: 'instant' });
-  });
-  const up = (e) => { if (!down || e.pointerId !== down.id) return; const { on, y } = down, dy = e.clientY - y; down = null; if (on) j.page(e.type === 'pointerup' && Math.abs(dy) > 35 ? -Math.sign(dy) : 0); };
-  j.addEventListener('pointerup', up); j.addEventListener('pointercancel', up);
+// One long road, scrolled like any page. It winds through every place and ends in the clouds, at Hooyo.
+// The road is drawn from where the places really are, so it fits every screen.
+function layRoad(j, at) {
+  const spots = $$('.spot', j), land = $('.land', j), svg = $('.road', j);
+  const mid = (n) => { const p = $('.stand', n); return [n.offsetLeft + p.offsetLeft + p.offsetWidth / 2, n.offsetTop + p.offsetTop + p.offsetHeight * 0.86]; };
+  const draw = () => {
+    const w = land.clientWidth, h = land.scrollHeight, pts = [[w / 2, -30], ...spots.map(mid)];
+    const line = (list) => list.reduce((d, [x, y], i) => { if (!i) return `M${x} ${y}`; const [a, b] = list[i - 1], k = (y - b) * 0.52; return `${d} C${a} ${b + k} ${x} ${y - k} ${x} ${y}`; }, '');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.style.height = `${h}px`;
+    const all = line(pts), walked = line(pts.slice(0, at + 2));
+    svg.innerHTML = `<path class="edge" d="${all}"/><path class="way" d="${all}"/><path class="dash" d="${all}"/><path class="walked" d="${walked}"/>`;
+  };
+  const top = (i) => spots[i].offsetTop + spots[i].offsetHeight / 2 - j.clientHeight * 0.48;
+  const go = (i, smooth) => j.scrollTo({ top: top(i), behavior: smooth ? 'smooth' : 'instant' });
+  let size = '';
+  new ResizeObserver(() => { const now = `${j.clientWidth}x${j.clientHeight}`; if (now === size) return; const first = !size; size = now; draw(); if (first) go(at); }).observe(j);
+  draw(); go(at);
+  // the arrow keys go from place to place
+  let aim = at, stamp = -2000;
+  j.page = (d) => { const t = performance.now(); if (t - stamp > 900) aim = spots.reduce((best, _, i) => (Math.abs(top(i) - j.scrollTop) < Math.abs(top(best) - j.scrollTop) ? i : best), 0); stamp = t; aim = Math.max(0, Math.min(spots.length - 1, aim + d)); go(aim, true); };
 }
+const CLOUD = '<svg class="cloud" viewBox="0 0 200 90" aria-hidden="true"><path d="M30 84 a26 26 0 0 1 4 -51 a38 38 0 0 1 70 -12 a31 31 0 0 1 52 18 a23 23 0 0 1 12 45z" fill="#fff"/></svg>';
 function map(greet) {
   const cur = Math.min(store.current(), UNITS.length - 1), done = store.current() >= UNITS.length;
-  const st = screen('map', `<div class="journey"><div class="land">
-    ${UNITS.map((u, i) => { const open = store.unitOpen(i), s = store.testStars(u.id); return `<section class="spot ${open ? 'open' : 'shut'} ${i === cur && !done ? 'now' : ''}" style="--i:${i}">${scene(u.id, { landmark: false })}
-      <button class="place" data-u="${i}" ${open ? '' : 'aria-disabled="true"'} aria-label="${cap(u.so)}">${landmark(u.id)}${open ? '' : `<span class="lock">${icon('lock')}</span>`}</button>
+  const sky = UNITS.map((u, i) => `${palette(u.id)[1]} ${((i + 0.5) / (UNITS.length + 1.25)) * 100}%`).join(',');
+  const st = screen('map', `<div class="journey"><div class="land" style="background:linear-gradient(${sky},#CFE9F4 94%,#E9F6FB)"><svg class="road" aria-hidden="true"></svg>
+    ${UNITS.map((u, i) => { const open = store.unitOpen(i), s = store.testStars(u.id); return `<section class="spot ${i % 2 ? 'east' : 'west'} ${open ? 'open' : 'shut'} ${i === cur && !done ? 'now' : ''}"><svg class="hill" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${i % 2 ? 70 : 120} Q250 ${i % 2 ? 0 : 190} 520 90 T1000 ${i % 2 ? 110 : 40} V200 H0Z" fill="${palette(u.id)[3]}"/></svg>
+      <div class="stand"><button class="place" data-u="${i}" ${open ? '' : 'aria-disabled="true"'} aria-label="${cap(u.so)}">${landmark(u.id)}${open ? '' : `<span class="lock">${icon('lock')}</span>`}</button></div>
       <div class="sign"><b>${cap(u.so)}</b>${store.s.set.english ? `<small>${u.en}</small>` : ''}<span class="mini">${s ? three(s) : u.lessons.map((_, k) => `<i class="${store.lessonDone(u.id, k) ? 'on' : ''}"></i>`).join('') + '<i class="flag"></i>'}</span></div>
-      <button class="more" aria-label="Hoos">${icon('down')}</button>
-      ${i === cur ? `<div class="here">${camel(done ? 'happy' : '')}</div>` : ''}</section>`; }).join('')}
-    <section class="spot last ${done ? 'open' : 'shut'}">${scene('family', { landmark: false })}<div class="mum">${mother()}${done ? camel('kid happy') : ''}</div><div class="sign"><b>Hooyo</b></div></section>
+      ${i === cur && !done ? `<div class="here">${camel()}</div>` : ''}</section>`; }).join('')}
+    <section class="spot last">${CLOUD.repeat(4)}<div class="stand mum">${mother()}${done ? camel('kid happy') : ''}${CLOUD.repeat(3)}</div><div class="sign"><b>Hooyo</b></div></section>
   </div></div>
   <header class="top"><div class="tally"><span>${FLAME}<b>${store.streakNow()}</b><small>${store.streakNow() === 1 ? 'maalin' : 'maalmood'}</small></span></div><span class="grow"></span>${store.kids().length > 1 ? face(store.kid(), 'data-go="start"', 'small') : ''}</header>
   <nav class="tabs"><button id="mix" ${store.knownWords().length ? '' : 'disabled'}>${icon('cards')}<b>Ku celi</b></button><button data-go="album">${STAR(true)}<b>Xiddigo</b></button><button data-go="gate">${icon('parent')}<b>Waalid</b></button></nav>`);
   const j = $('.journey', app), spot = $$('.spot', app)[done ? UNITS.length : cur];
-  turnPages(j, $$('.spot', app).indexOf(spot));
-  $$('.more', app).forEach((b) => { b.onclick = () => { fx.tap(); j.page(1); }; });
+  layRoad(j, $$('.spot', app).indexOf(spot));
   $$('.place', app).forEach((b) => { b.onclick = () => { const i = +b.dataset.u; if (!store.unitOpen(i)) { fx.soft(); b.classList.remove('wobble'); void b.offsetWidth; b.classList.add('wobble'); return; } fx.tap(); unit(UNITS[i]); }; });
   $('#mix').onclick = () => { fx.tap(); mix(); };
   if (!done && !store.lessonDone(UNITS[cur].id, 0)) handOn(st, $('.spot.now .place', app), 400);
