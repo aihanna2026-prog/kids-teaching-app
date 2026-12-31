@@ -1,14 +1,14 @@
 # Store texts and form answers
 
 ## Texts
-**Name:** Nirig: Somali for Kids
+**Name:** Soomi: Somali for Kids
 **Subtitle (Apple, 30 characters at most):** Learn Somali words by playing
 **Short description (Google, 80 at most):** A baby camel travels home, and your child learns Somali on the way. No ads.
 **Keywords (Apple, 100 at most):** somali,af soomaali,kids,children,learn,words,alphabet,letters,stories,games,preschool,language
 
 **Full description**
 
-Nirig is a baby camel, and he is looking for his mother. Your child helps him travel home through ten places, and learns Somali on the way.
+Meet Nirig, a baby camel who is looking for his mother. Your child helps him travel home through ten places, and learns Somali on the way.
 
 LETTERS FIRST
 Your child sees and hears the 26 letters of the Somali alphabet, then finds them.
@@ -57,7 +57,7 @@ For ages 4 to 7.
 | Apple: age rating questions | None of the listed content |
 | Apple: encryption | None. This is already set in the project |
 
-**Note for reviewers:** Nirig teaches Somali to children aged 4 to 7. All content is inside the app and works offline. No login is needed. To see every lesson at once, tap the "Waalid" (parents) button at the bottom right, answer the sum, and turn on "Open every place".
+**Note for reviewers:** Soomi teaches Somali to children aged 4 to 7. All content is inside the app and works offline. No login is needed. To see every lesson at once, tap the "Waalid" (parents) button at the bottom right, answer the sum, and turn on "Open every place".
 
 ## Keep as proof
 - The receipt and terms for the paid voice, because they show the voice may be used in an app.

@@ -1,4 +1,4 @@
-# Putting Nirig in Google Play and the App Store
+# Putting Soomi in Google Play and the App Store
 
 The apps in this folder are the web app packed with Capacitor 8. Everything is inside, including the voice, so they work without internet. They have no accounts, ads, analytics, purchases or links out.
 
@@ -17,7 +17,7 @@ The apps in this folder are the web app packed with Capacitor 8. Everything is i
 - fill in the store forms, submit, and answer the reviewers
 
 ## Decide first: the app ID
-It is `app.nirig.kids` now. **It can never be changed after the first upload**, so change it before that if you want your own, such as `com.yourcompany.nirig`:
+It is `app.soomi.kids` now. **It can never be changed after the first upload**, so change it before that if you want your own, such as `com.yourcompany.soomi`:
 - `capacitor.config.json`: `appId`
 - `android/app/build.gradle`: `namespace` and `applicationId`
 - `android/app/src/main/res/values/strings.xml`: `package_name` and `custom_url_scheme`

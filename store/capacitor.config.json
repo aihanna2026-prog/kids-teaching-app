@@ -1,6 +1,6 @@
 {
-  "appId": "app.nirig.kids",
-  "appName": "Nirig",
+  "appId": "app.soomi.kids",
+  "appName": "Soomi",
   "webDir": "www",
   "backgroundColor": "#F1F6F6",
   "android": { "allowMixedContent": false },

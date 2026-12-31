@@ -5,6 +5,6 @@ id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json
 xcrun simctl boot "$id" || true
 xcrun simctl bootstatus "$id"
 xcrun simctl install "$id" store/ios/App/build/Build/Products/Debug-iphonesimulator/App.app
-xcrun simctl launch "$id" app.nirig.kids
+xcrun simctl launch "$id" app.soomi.kids
 sleep 20
 xcrun simctl io "$id" screenshot shots/iphone-1-start.png

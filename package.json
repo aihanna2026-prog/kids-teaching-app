@@ -1,1 +1,1 @@
-{"name":"nirig","private":true,"type":"module","version":"0.1.0","scripts":{"start":"npx http-server -c-1 -p 8080 ."}}
+{"name":"soomi","private":true,"type":"module","version":"0.1.0","scripts":{"start":"npx http-server -c-1 -p 8080 ."}}

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Nirig</string>
-    <string name="title_activity_main">Nirig</string>
-    <string name="package_name">app.nirig.kids</string>
-    <string name="custom_url_scheme">app.nirig.kids</string>
+    <string name="app_name">Soomi</string>
+    <string name="title_activity_main">Soomi</string>
+    <string name="package_name">app.soomi.kids</string>
+    <string name="custom_url_scheme">app.soomi.kids</string>
 </resources>
