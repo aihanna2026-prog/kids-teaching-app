@@ -421,11 +421,6 @@ svg{display:block}em{font-style:normal}
 .pads{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:min(86vw,640px)}.pads .again{grid-column:2;opacity:.25;transition:.4s;width:clamp(76px,12vh,108px)}.pads .again.in{opacity:1}.pads .next{justify-self:end;width:clamp(66px,10vh,92px)}.pads button:disabled{cursor:default}
 @media (max-height:520px) and (orientation:landscape){.board{flex-direction:row;width:min(66vw,560px);height:92%;gap:6%;padding:4px 20px 20px}.chalk{font-size:34vh}.chalkword{height:62%;flex-direction:column;font-size:22px;gap:4px}.chalkword .pic{height:72%}.chalk.small{font-size:20vh}.pads{width:auto;grid-template-columns:auto;gap:14px;margin-left:8px}.pads .again{grid-column:1;width:84px}.pads .next{justify-self:center;width:66px}}
 
-/* the opening: the camel melts into an S, and the S becomes Soomi */
-.intro{position:fixed;inset:0;z-index:200;overflow:hidden;--veil:1}.intro::before{content:"";position:absolute;inset:0;background:#F1F6F6;opacity:var(--veil)}
-.intro canvas{position:absolute;inset:0;width:100%;height:100%}.intro .camel{position:absolute;opacity:0;transform-origin:50% 95%}
-.intro .glowing{position:absolute;left:50%;top:50%;width:min(92vw,78vh);aspect-ratio:1;border-radius:50%;opacity:0;background:radial-gradient(closest-side,#FBEBCB,rgba(251,235,203,.55) 55%,rgba(251,235,203,0))}
-.intro .cm-head,.intro .cm-ear,.intro .cm-tail{animation:none}
-.intro .cm-leg{transform:scaleY(calc(1 - .85*var(--melt,0)))}.intro :is(.cm-shadow,.cm-ear,.cm-tail,.cm-tuft,.cm-leg,.cm-eye,.cm-smile){opacity:calc(1 - var(--melt,0))}.intro .cm-shadow{opacity:calc(.13*(1 - var(--melt,0)))}
-.opening .hello>:not(h1),.opening .info{opacity:0}.opening.arrive .hello>:not(h1),.opening.arrive .info{opacity:1;transition:opacity .7s .4s,translate .9s .35s cubic-bezier(.2,.9,.3,1)}.opening:not(.arrive) .hello>:not(h1){translate:0 34px}
-.opening .hello h1{opacity:0}
+/* the opening: a ring around Soomi becomes an o of the word */
+.sunny{position:absolute;inset:0;background:linear-gradient(#8CC5CB,#5E9CA3)}.ring{position:absolute;overflow:visible;pointer-events:none;will-change:transform}
+.opening{background:linear-gradient(#8CC5CB,#5E9CA3)}.opening>*{opacity:0}.hello h1 span{display:inline-block}
