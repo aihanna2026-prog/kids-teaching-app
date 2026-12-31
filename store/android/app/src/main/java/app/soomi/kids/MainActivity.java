@@ -1,4 +1,4 @@
-package app.nirig.kids;
+package app.soomi.kids;
 
 import android.os.Bundle;
 import androidx.activity.OnBackPressedCallback;

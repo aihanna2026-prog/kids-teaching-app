@@ -6,7 +6,7 @@ import { STORIES, storyLines } from './stories.js';
 
 const STORIES_READY = true; // the other stories stay hidden until they have been checked
 
-export const APP_NAME = 'Nirig'; // working title, change it here and in manifest.webmanifest + index.html
+export const APP_NAME = 'Soomi'; // the camel is called Nirig. Change the app name here and in manifest.webmanifest + index.html
 
 const W = (id, so, en, g = 'm', def = null) => ({ id, so, en, g, def });
 

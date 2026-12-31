@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "app.nirig.kids"
+    namespace = "app.soomi.kids"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.nirig.kids"
+        applicationId "app.soomi.kids"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
